@@ -5,9 +5,9 @@ de cada mes. Resalta en color los que son además el récord absoluto y en
 negrita los del año en curso.
 -->
 <script>
-	import { fmtTemp, fmtDate, MESES } from "$lib/utils/format.js";
-	import { FAMILIAS, FAMILIA_TIPOS } from "$lib/data/data.js";
-	import ProvisionalTag from "$lib/components/ui/ProvisionalTag.svelte";
+	import { fmtTemp, fmtDate, MESES } from "#lib/utils/format.js";
+	import { FAMILIAS, FAMILIA_TIPOS } from "#lib/data/data.js";
+	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 
 	let { detail } = $props();
 

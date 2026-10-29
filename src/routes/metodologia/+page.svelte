@@ -1,8 +1,8 @@
 <script>
 	// Página estática; sin datos remotos.
-	import TopBar from "$lib/components/ui/TopBar.svelte";
-	import PageHero from "$lib/components/ui/PageHero.svelte";
-	import { PAGE_META } from "$lib/seo.js";
+	import TopBar from "#lib/components/ui/TopBar.svelte";
+	import PageHero from "#lib/components/ui/PageHero.svelte";
+	import { PAGE_META } from "#lib/seo.js";
 </script>
 
 <svelte:head>

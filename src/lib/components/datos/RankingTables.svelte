@@ -14,10 +14,10 @@ Es autocontenido: si `rankings.json` aún no está publicado (404), se oculta
 silenciosamente para no romper la página.
 -->
 <script>
-	import { fetchRankings, FAMILIA_OPCIONES } from "$lib/data/data.js";
-	import { capWords, fmtDateShort, fmtTemp, MESES } from "$lib/utils/format.js";
-	import { daysSince, ageLongLabel } from "$lib/utils/age.js";
-	import Segmented from "$lib/components/ui/Segmented.svelte";
+	import { fetchRankings, FAMILIA_OPCIONES } from "#lib/data/data.js";
+	import { capWords, fmtDateShort, fmtTemp, MESES } from "#lib/utils/format.js";
+	import { daysSince, ageLongLabel } from "#lib/utils/age.js";
+	import Segmented from "#lib/components/ui/Segmented.svelte";
 	import { flip } from "svelte/animate";
 	import { fly } from "svelte/transition";
 

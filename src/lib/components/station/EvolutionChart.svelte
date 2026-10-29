@@ -12,10 +12,10 @@ La geometría se calcula con d3 (escalas + generadores de path); el render lo
 hace Svelte.
 -->
 <script>
-	import { fmtDate, fmtNum, fmtSubida, fmtTemp } from "$lib/utils/format.js";
-	import { ageDurationLabel, ageLongLabel, daysSince } from "$lib/utils/age.js";
-	import { isMobile } from "$lib/utils/viewport.svelte.js";
-	import ProvisionalTag from "$lib/components/ui/ProvisionalTag.svelte";
+	import { fmtDate, fmtNum, fmtSubida, fmtTemp } from "#lib/utils/format.js";
+	import { ageDurationLabel, ageLongLabel, daysSince } from "#lib/utils/age.js";
+	import { isMobile } from "#lib/utils/viewport.svelte.js";
+	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 	import { scaleLinear, scaleTime } from "d3-scale";
 	import { extent } from "d3-array";
 	import { area as d3area, curveStepAfter, line as d3line } from "d3-shape";

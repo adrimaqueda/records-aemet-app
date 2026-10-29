@@ -5,7 +5,7 @@ es un titular grande; con `compact` se reduce para el panel del mapa. Depende de
 los tokens de diseño globales (+layout.svelte).
 -->
 <script>
-	import { fmtDate } from "$lib/utils/format.js";
+	import { fmtDate } from "#lib/utils/format.js";
 	let { detail, compact = false } = $props();
 </script>
 

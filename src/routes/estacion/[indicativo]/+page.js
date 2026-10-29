@@ -1,4 +1,4 @@
-import { fetchStationDetail } from "$lib/data/data.js";
+import { fetchStationDetail } from "#lib/data/data.js";
 
 // Ruta dinámica: no se prerenderiza (el resto sí, ver +layout.js); se sirve por
 // función serverless, donde hooks.server.js le inyecta sus meta SEO.

@@ -1,25 +1,25 @@
 <script>
 	import { untrack } from "svelte";
 	import { page } from "$app/state";
-	import { pushState, replaceState } from "$app/navigation";
-	import Map from "$lib/components/map/Map.svelte";
-	import MapControls from "$lib/components/map/MapControls.svelte";
-	import StationsLayer from "$lib/components/map/StationsLayer.svelte";
-	import StationPanel from "$lib/components/map/StationPanel.svelte";
-	import RecientesPanel from "$lib/components/map/RecientesPanel.svelte";
-	import Segmented from "$lib/components/ui/Segmented.svelte";
+	import { goto } from "$app/navigation";
+	import Map from "#lib/components/map/Map.svelte";
+	import MapControls from "#lib/components/map/MapControls.svelte";
+	import StationsLayer from "#lib/components/map/StationsLayer.svelte";
+	import StationPanel from "#lib/components/map/StationPanel.svelte";
+	import RecientesPanel from "#lib/components/map/RecientesPanel.svelte";
+	import Segmented from "#lib/components/ui/Segmented.svelte";
 	import {
 		fetchStats,
 		FAMILIAS,
 		FAMILIA_OPCIONES,
 		FAMILIA_SHORT,
 		FAMILIA_TIPOS,
-	} from "$lib/data/data.js";
-	import { ultimoVigenteEnFamilia, vigentesEnAnio } from "$lib/data/records.js";
-	import { daysSince, relativeFromNow } from "$lib/utils/age.js";
-	import { PAGE_META } from "$lib/seo.js";
-	import { colorForDays } from "$lib/utils/colors.js";
-	import { isMobile } from "$lib/utils/viewport.svelte.js";
+	} from "#lib/data/data.js";
+	import { ultimoVigenteEnFamilia, vigentesEnAnio } from "#lib/data/records.js";
+	import { daysSince, relativeFromNow } from "#lib/utils/age.js";
+	import { PAGE_META } from "#lib/seo.js";
+	import { colorForDays } from "#lib/utils/colors.js";
+	import { isMobile } from "#lib/utils/viewport.svelte.js";
 	import { extent } from "d3-array";
 	import { slide } from "svelte/transition";
 
@@ -255,7 +255,7 @@
 	}
 
 	// --- Vista en la URL y en el historial ------------------------------
-	// SvelteKit no cambia `page.url` con pushState/replaceState (enrutado
+	// SvelteKit no cambia `page.url` con goto({ shallow: true }) (enrutado
 	// superficial), así que la vista se guarda también en `page.state`, que sí
 	// se restaura al ir atrás/adelante.
 
@@ -277,7 +277,13 @@
 	$effect(() => {
 		const v = vista;
 		if (loading) return;
-		untrack(() => replaceState(urlDeVista(v), { ...v, apilada: page.state.apilada ?? false }));
+		untrack(() =>
+			goto(urlDeVista(v), {
+				shallow: true,
+				replace: true,
+				state: { ...v, apilada: page.state.apilada ?? false },
+			}),
+		);
 	});
 
 	// Atrás / adelante: restaura la vista guardada en la entrada del historial
@@ -301,7 +307,7 @@
 	function focusStation(indicativo) {
 		if (!selected && !loading) {
 			const v = { ...vista, estacion: indicativo };
-			pushState(urlDeVista(v), { ...v, apilada: true });
+			goto(urlDeVista(v), { shallow: true, state: { ...v, apilada: true } });
 		}
 		abrir(indicativo);
 	}
@@ -360,8 +366,9 @@
 	{/if}
 
 	<!-- En escritorio, HUD y listado comparten una columna a la izquierda con la
-	     altura de la ventana como tope: el listado ocupa lo que sobra y hace
-	     scroll por dentro, así nunca se pisan. En móvil cada uno va a su borde. -->
+	     altura de la ventana como tope: HUD arriba y listado abajo; si no caben,
+	     el listado encoge y hace scroll por dentro, así nunca se pisan. En móvil
+	     cada uno va a su borde. -->
 	<div class="side">
 		<header
 			class="hud"

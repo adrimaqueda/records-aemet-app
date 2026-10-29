@@ -1,0 +1,10 @@
+allowBuilds:
+  sharp: false
+
+engineStrict: true
+
+peerDependencyRules:
+  allowedVersions:
+    # @vercel/analytics 2.0.1 aún declara @sveltejs/kit ^1 || ^2; solo usamos su
+    # API genérica (inject/pageview), que no depende de SvelteKit.
+    "@vercel/analytics>@sveltejs/kit": "3"

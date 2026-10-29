@@ -1,14 +1,14 @@
 <script>
-	import { latestInFamily } from "$lib/data/records.js";
-	import { stationMeta } from "$lib/seo.js";
-	import { colorForDays } from "$lib/utils/colors.js";
-	import { daysSince } from "$lib/utils/age.js";
-	import TopBar from "$lib/components/ui/TopBar.svelte";
-	import StationHero from "$lib/components/station/StationHero.svelte";
-	import StationMinimap from "$lib/components/station/StationMinimap.svelte";
-	import RecordsHeadline from "$lib/components/station/RecordsHeadline.svelte";
-	import RecordsMensuales from "$lib/components/station/RecordsMensuales.svelte";
-	import RecordsEvolution from "$lib/components/station/RecordsEvolution.svelte";
+	import { latestInFamily } from "#lib/data/records.js";
+	import { stationMeta } from "#lib/seo.js";
+	import { colorForDays } from "#lib/utils/colors.js";
+	import { daysSince } from "#lib/utils/age.js";
+	import TopBar from "#lib/components/ui/TopBar.svelte";
+	import StationHero from "#lib/components/station/StationHero.svelte";
+	import StationMinimap from "#lib/components/station/StationMinimap.svelte";
+	import RecordsHeadline from "#lib/components/station/RecordsHeadline.svelte";
+	import RecordsMensuales from "#lib/components/station/RecordsMensuales.svelte";
+	import RecordsEvolution from "#lib/components/station/RecordsEvolution.svelte";
 
 	let { data } = $props();
 

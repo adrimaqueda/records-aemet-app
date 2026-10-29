@@ -5,12 +5,12 @@ más caluroso y la noche más cálida (récords absolutos vigentes), con el últ
 récord de cada familia como pie. Depende de los tokens de diseño globales.
 -->
 <script>
-	import { fmtDate, fmtNum, fmtTemp, tipoLabel } from "$lib/utils/format.js";
-	import { ageLongLabel, daysSince } from "$lib/utils/age.js";
-	import { colorForDays } from "$lib/utils/colors.js";
-	import { FAMILIA_SHORT, FAMILIA_TIPOS } from "$lib/data/data.js";
-	import { latestInFamily } from "$lib/data/records.js";
-	import ProvisionalTag from "$lib/components/ui/ProvisionalTag.svelte";
+	import { fmtDate, fmtNum, fmtTemp, tipoLabel } from "#lib/utils/format.js";
+	import { ageLongLabel, daysSince } from "#lib/utils/age.js";
+	import { colorForDays } from "#lib/utils/colors.js";
+	import { FAMILIA_SHORT, FAMILIA_TIPOS } from "#lib/data/data.js";
+	import { latestInFamily } from "#lib/data/records.js";
+	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 
 	let { detail } = $props();
 

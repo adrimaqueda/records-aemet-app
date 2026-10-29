@@ -2,13 +2,13 @@
 // resaltado en el mapa). El árbol de elementos lo consume `@vercel/og` (satori)
 // desde el endpoint /estacion/[indicativo]/og.
 //
-// La proyección lat/lon → espacio de la silueta vive en $lib/geo/siluetas.js
+// La proyección lat/lon → espacio de la silueta vive en #lib/geo/siluetas.js
 // (la comparte el minimapa). BASEMAP son las transformaciones con las que se
 // colocaron esas siluetas en el mapa base (static/og/basemap.png): si se
 // regenera con otros transforms, actualizarlas.
 
-import { capWords, fmtTemp } from "$lib/utils/format.js";
-import { proyectar } from "$lib/geo/siluetas.js";
+import { capWords, fmtTemp } from "#lib/utils/format.js";
+import { proyectar } from "#lib/geo/siluetas.js";
 
 const BASEMAP = { Tm: { tx: 20, ty: 15, s: 5.2 }, Tc: { tx: 35, ty: 410, s: 1.85 } };
 const MAP_LEFT = 600;

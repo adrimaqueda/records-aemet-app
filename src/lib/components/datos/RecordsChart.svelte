@@ -19,7 +19,7 @@ Props:
 <script>
 	import { scaleBand, scaleLinear } from "d3-scale";
 	import { max, ticks } from "d3-array";
-	import { isMobile } from "$lib/utils/viewport.svelte.js";
+	import { isMobile } from "#lib/utils/viewport.svelte.js";
 
 	let { data, vista, modoEstacion = false } = $props();
 

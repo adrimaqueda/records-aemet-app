@@ -13,7 +13,7 @@ Props:
 <script>
 	import { getContext } from "svelte";
 	import { fly } from "svelte/transition";
-	import { PENINSULA, CANARIAS, VIEWBOX_PENINSULA, VIEWBOX_CANARIAS } from "$lib/geo/siluetas.js";
+	import { PENINSULA, CANARIAS, VIEWBOX_PENINSULA, VIEWBOX_CANARIAS } from "#lib/geo/siluetas.js";
 
 	let { initialView, altView } = $props();
 	const ctx = getContext("maplibre-map");
@@ -67,7 +67,7 @@ Props:
 {/snippet}
 
 <!-- Silueta de la península ibérica (España + Portugal, mismo relleno) + Baleares
-     ($lib/geo/siluetas.js); el stroke sella la frontera interior entre los dos
+     (#lib/geo/siluetas.js); el stroke sella la frontera interior entre los dos
      rellenos. -->
 {#snippet penIcon()}
 	<svg viewBox={VIEWBOX_PENINSULA} width="24" height="18" aria-hidden="true">

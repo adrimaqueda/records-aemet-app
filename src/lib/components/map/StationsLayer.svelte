@@ -36,7 +36,7 @@ Propiedades esperadas en cada feature:
 -->
 <script>
 	import { getContext, onDestroy } from "svelte";
-	import { buildMapboxColorExpr, colorForDays, STOPS_MAX, STOPS_MIN } from "$lib/utils/colors.js";
+	import { buildMapboxColorExpr, colorForDays, STOPS_MAX, STOPS_MIN } from "#lib/utils/colors.js";
 
 	/** @type {{ data: any, selected?: string | null, onClick: (indicativo: string) => void }} */
 	let { data, selected = null, onClick } = $props();

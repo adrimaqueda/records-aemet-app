@@ -1,4 +1,4 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 // Los JSONs los publica el pipeline (`extremos-publish`) en un dataset de
 // HuggingFace; la app los lee de ahí por defecto, en dev y en producción (y

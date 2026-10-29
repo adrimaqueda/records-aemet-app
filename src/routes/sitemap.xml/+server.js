@@ -1,8 +1,8 @@
 // Sitemap dinámico: las tres páginas estáticas + una URL por estación activa.
 // Se sirve por función serverless (no se prerenderiza) para que la lista de
 // estaciones esté siempre al día con el catálogo publicado por el pipeline.
-import { DATA_BASE } from "$lib/data/data.js";
-import { SITE_URL } from "$lib/seo.js";
+import { DATA_BASE } from "#lib/data/data.js";
+import { SITE_URL } from "#lib/seo.js";
 
 export const prerender = false;
 

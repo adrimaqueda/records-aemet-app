@@ -8,11 +8,11 @@ real de la lista. Con un único récord se muestra entero, sin recorte ni botón
 Recibe los eventos en crudo y los decora (barra de posición + color por edad).
 -->
 <script>
-	import { fmtDate, fmtSubida, fmtTemp } from "$lib/utils/format.js";
-	import { ageDurationLabel, daysSince } from "$lib/utils/age.js";
-	import { colorForDays } from "$lib/utils/colors.js";
+	import { fmtDate, fmtSubida, fmtTemp } from "#lib/utils/format.js";
+	import { ageDurationLabel, daysSince } from "#lib/utils/age.js";
+	import { colorForDays } from "#lib/utils/colors.js";
 	import { extent } from "d3-array";
-	import ProvisionalTag from "$lib/components/ui/ProvisionalTag.svelte";
+	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 
 	/** @type {{ events: any[], fam: "max" | "min" }} */
 	let { events, fam } = $props();

@@ -44,23 +44,24 @@ desde el navegador.
 
 ## Desarrollo
 
-Requiere la versión de Node fijada en [`.nvmrc`](.nvmrc) (Node 24).
+Requiere la versión de Node fijada en [`.nvmrc`](.nvmrc) (Node 26) y pnpm (la
+versión de `packageManager` en `package.json`; con Corepack se instala sola).
 
 ```sh
-nvm use          # o instala Node 24 manualmente
-npm install
-npm run dev      # servidor de desarrollo en http://localhost:5173
+nvm use          # o instala Node 26 manualmente
+pnpm install
+pnpm dev         # servidor de desarrollo en http://localhost:5173
 ```
 
 Scripts disponibles:
 
-| Script                 | Descripción                                |
-| ---------------------- | ------------------------------------------ |
-| `npm run dev`          | Servidor de desarrollo con HMR.            |
-| `npm run build`        | Build de producción.                       |
-| `npm run preview`      | Sirve el build de producción localmente.   |
-| `npm run format`       | Formatea el código con Prettier.           |
-| `npm run format:check` | Comprueba el formato sin escribir cambios. |
+| Script              | Descripción                                |
+| ------------------- | ------------------------------------------ |
+| `pnpm dev`          | Servidor de desarrollo con HMR.            |
+| `pnpm build`        | Build de producción.                       |
+| `pnpm preview`      | Sirve el build de producción localmente.   |
+| `pnpm format`       | Formatea el código con Prettier.           |
+| `pnpm format:check` | Comprueba el formato sin escribir cambios. |
 
 ## Estructura
 

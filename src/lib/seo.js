@@ -3,7 +3,7 @@
 // sin JavaScript (Google antes de renderizar, bots de LLMs, scrapers de redes)
 // vean título, descripción y canónica correctos en cada ruta.
 
-import { capWords, fmtTemp } from "$lib/utils/format.js";
+import { capWords, fmtTemp } from "#lib/utils/format.js";
 
 export const SITE_URL = "https://records-temperatura.adrimaqueda.com";
 export const SITE_NAME = "Récords de temperatura";

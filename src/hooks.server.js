@@ -5,8 +5,8 @@
 // prerender— el título, la descripción, la canónica y las etiquetas OG/Twitter
 // de cada ruta. Para /estacion/[ind] se consulta su JSON de detalle y la
 // tarjeta OG apunta a su imagen dinámica (/estacion/[ind]/og).
-import { DATA_BASE } from "$lib/data/data.js";
-import { SITE_URL, PAGE_META, DEFAULT_DESCRIPTION, SITE_NAME, stationMeta } from "$lib/seo.js";
+import { DATA_BASE } from "#lib/data/data.js";
+import { SITE_URL, PAGE_META, DEFAULT_DESCRIPTION, SITE_NAME, stationMeta } from "#lib/seo.js";
 
 const escAttr = (s) =>
 	String(s).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");

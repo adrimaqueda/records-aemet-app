@@ -5,12 +5,12 @@ StationPanel.svelte — panel de detalle de la estación elegida en el mapa: el
 absoluto vigente como contexto. El borde toma el color del marcador.
 -->
 <script>
-	import { fetchStationDetail, FAMILIA_SHORT, FAMILIA_TIPOS } from "$lib/data/data.js";
-	import { fmtDate, fmtNum, fmtTemp, tipoLabel } from "$lib/utils/format.js";
-	import { ageLongLabel, daysSince } from "$lib/utils/age.js";
-	import { latestInFamily } from "$lib/data/records.js";
-	import StationHero from "$lib/components/station/StationHero.svelte";
-	import ProvisionalTag from "$lib/components/ui/ProvisionalTag.svelte";
+	import { fetchStationDetail, FAMILIA_SHORT, FAMILIA_TIPOS } from "#lib/data/data.js";
+	import { fmtDate, fmtNum, fmtTemp, tipoLabel } from "#lib/utils/format.js";
+	import { ageLongLabel, daysSince } from "#lib/utils/age.js";
+	import { latestInFamily } from "#lib/data/records.js";
+	import StationHero from "#lib/components/station/StationHero.svelte";
+	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 	import { fly } from "svelte/transition";
 
 	let { indicativo = null, color = null, onClose, familia } = $props();

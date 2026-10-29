@@ -18,10 +18,10 @@ Props:
 -->
 <script>
 	import { slide } from "svelte/transition";
-	import { isMobile } from "$lib/utils/viewport.svelte.js";
-	import { fmtDayMonth, fmtTemp } from "$lib/utils/format.js";
-	import { prefetchStationDetail } from "$lib/data/data.js";
-	import ProvisionalTag from "$lib/components/ui/ProvisionalTag.svelte";
+	import { isMobile } from "#lib/utils/viewport.svelte.js";
+	import { fmtDayMonth, fmtTemp } from "#lib/utils/format.js";
+	import { prefetchStationDetail } from "#lib/data/data.js";
+	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 
 	let { items, titulo, onSelect, selected, badgeLabel } = $props();
 
@@ -132,13 +132,15 @@ Props:
 		font-family: system-ui, sans-serif;
 		overflow: hidden;
 	}
-	/* Escritorio: la página lo mete en su columna lateral (debajo de la HUD).
-	   Encoge hasta dejar solo la cabecera y la lista hace scroll por dentro,
-	   con la paginación siempre a la vista. */
+	/* Escritorio: la página lo mete en su columna lateral, con la HUD arriba;
+	   el margen automático lo baja a la esquina inferior izquierda. Si no hay
+	   sitio, encoge hasta dejar solo la cabecera y la lista hace scroll por
+	   dentro, con la paginación siempre a la vista. */
 	@media (min-width: 700px) {
 		.recientes {
 			position: relative;
 			inset: auto;
+			margin-top: auto;
 			flex: 0 1 auto;
 			min-height: 2.6rem;
 			display: flex;

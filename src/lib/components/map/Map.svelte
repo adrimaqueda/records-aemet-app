@@ -19,7 +19,7 @@ Uso:
 <script>
 	import { setContext, untrack } from "svelte";
 	import "maplibre-gl/dist/maplibre-gl.css";
-	import { MAP_THEMES, DEFAULT_THEME } from "$lib/utils/mapThemes.js";
+	import { MAP_THEMES, DEFAULT_THEME } from "#lib/utils/mapThemes.js";
 
 	let {
 		longitude = -3.7,

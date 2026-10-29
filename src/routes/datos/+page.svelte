@@ -1,13 +1,13 @@
 <script>
-	import { fetchStats, fetchStations, fetchStationDetail } from "$lib/data/data.js";
-	import { MESES } from "$lib/utils/format.js";
-	import { PAGE_META } from "$lib/seo.js";
-	import TopBar from "$lib/components/ui/TopBar.svelte";
-	import PageHero from "$lib/components/ui/PageHero.svelte";
-	import Segmented from "$lib/components/ui/Segmented.svelte";
-	import RankingTables from "$lib/components/datos/RankingTables.svelte";
-	import RecordsChart from "$lib/components/datos/RecordsChart.svelte";
-	import { vigentesPorAnio } from "$lib/data/records.js";
+	import { fetchStats, fetchStations, fetchStationDetail } from "#lib/data/data.js";
+	import { MESES } from "#lib/utils/format.js";
+	import { PAGE_META } from "#lib/seo.js";
+	import TopBar from "#lib/components/ui/TopBar.svelte";
+	import PageHero from "#lib/components/ui/PageHero.svelte";
+	import Segmented from "#lib/components/ui/Segmented.svelte";
+	import RankingTables from "#lib/components/datos/RankingTables.svelte";
+	import RecordsChart from "#lib/components/datos/RecordsChart.svelte";
+	import { vigentesPorAnio } from "#lib/data/records.js";
 	import { group, min, sum } from "d3-array";
 
 	/** Vistas de la gráfica. "vigentes" no cuenta récords batidos sino estaciones

@@ -9,9 +9,9 @@ en <RecordDetailList>. Aquí solo viven el filtrado de eventos, los selectores y
 el estado "sin datos".
 -->
 <script>
-	import { MESES } from "$lib/utils/format.js";
-	import EvolutionChart from "$lib/components/station/EvolutionChart.svelte";
-	import RecordDetailList from "$lib/components/station/RecordDetailList.svelte";
+	import { MESES } from "#lib/utils/format.js";
+	import EvolutionChart from "#lib/components/station/EvolutionChart.svelte";
+	import RecordDetailList from "#lib/components/station/RecordDetailList.svelte";
 
 	let { detail } = $props();
 

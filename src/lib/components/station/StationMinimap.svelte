@@ -13,7 +13,7 @@ Dos disposiciones sobre el MISMO componente (elegidas con `isMobile`, <700 px):
 
 El mapa comarcal es un MapLibre NO interactivo (sin zoom ni pan) con el tema
 "claro", que ya trae la paleta del sitio. El inset no es un mapa: es la silueta
-en SVG de $lib/geo/siluetas.js (la misma del botón del mapa y de la tarjeta OG)
+en SVG de #lib/geo/siluetas.js (la misma del botón del mapa y de la tarjeta OG)
 con la estación proyectada encima, así la ficha no arranca un segundo MapLibre
 con su estilo y sus teselas solo para enseñar una silueta.
 
@@ -21,9 +21,9 @@ Uso:
   <StationMinimap {detail} color={colorForDays(true, daysSince(fecha))} />
 -->
 <script>
-	import Map from "$lib/components/map/Map.svelte";
-	import { isMobile } from "$lib/utils/viewport.svelte.js";
-	import { proyectar, PENINSULA, CANARIAS, CANARIAS_OCCIDENTALES } from "$lib/geo/siluetas.js";
+	import Map from "#lib/components/map/Map.svelte";
+	import { isMobile } from "#lib/utils/viewport.svelte.js";
+	import { proyectar, PENINSULA, CANARIAS, CANARIAS_OCCIDENTALES } from "#lib/geo/siluetas.js";
 
 	/** @type {{ detail: any, color?: string | null }} */
 	let { detail, color = null } = $props();

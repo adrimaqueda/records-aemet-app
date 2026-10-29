@@ -1,8 +1,8 @@
 // Imagen OG dinámica por estación: GET /estacion/[indicativo]/og → PNG 1200×630.
 // La tarjeta (nombre, récords vigentes y punto resaltado) la pinta @vercel/og.
 import { ImageResponse } from "@vercel/og";
-import { ogElement, highlightPx } from "$lib/og/card.js";
-import { DATA_BASE } from "$lib/data/data.js";
+import { ogElement, highlightPx } from "#lib/og/card.js";
+import { DATA_BASE } from "#lib/data/data.js";
 
 // Cache de fuentes a nivel de instancia (persisten entre invocaciones en caliente).
 let fonts;

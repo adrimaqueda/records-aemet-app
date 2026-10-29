@@ -1,10 +1,26 @@
 <script>
-	import { dev } from "$app/environment";
-	import { injectAnalytics } from "@vercel/analytics/sveltekit";
+	import { dev } from "$app/env";
+	import { page } from "$app/state";
+	import { inject, pageview } from "@vercel/analytics";
 
 	let { children } = $props();
 
-	injectAnalytics({ mode: dev ? "development" : "production" });
+	// Equivale a injectAnalytics de @vercel/analytics/sveltekit, que aún importa
+	// $app/environment y $app/stores (eliminados en SvelteKit 3): carga el script
+	// sin seguimiento automático y manda cada vista con su ruta (/estacion/[indicativo]).
+	inject(
+		{
+			mode: dev ? "development" : "production",
+			framework: "sveltekit",
+			basePath: import.meta.env.VITE_VERCEL_OBSERVABILITY_BASEPATH,
+			disableAutoTrack: true,
+		},
+		import.meta.env.VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG,
+	);
+
+	$effect(() => {
+		if (page.route.id) pageview({ route: page.route.id, path: page.url.pathname });
+	});
 </script>
 
 {@render children()}
