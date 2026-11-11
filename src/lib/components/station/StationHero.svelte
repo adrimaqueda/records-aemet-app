@@ -5,7 +5,7 @@ es un titular grande; con `compact` se reduce para el panel del mapa. Depende de
 los tokens de diseño globales (+layout.svelte).
 -->
 <script>
-	import { fmtDate } from "#lib/utils/format.js";
+	import { fmtDate, fmtProvincia } from "#lib/utils/format.js";
 	let { detail, compact = false } = $props();
 </script>
 
@@ -14,7 +14,7 @@ los tokens de diseño globales (+layout.svelte).
 	<h1>{detail.nombre}</h1>
 
 	<div class="meta">
-		<span class="chip provincia">{detail.provincia.toLowerCase()}</span>
+		<span class="chip provincia">{fmtProvincia(detail.provincia)}</span>
 		<span class="fact">
 			<b>{detail.altitud}</b>
 			m
@@ -65,9 +65,6 @@ los tokens de diseño globales (+layout.svelte).
 		border-radius: 999px;
 		background: color-mix(in srgb, var(--max) 11%, white);
 		color: color-mix(in srgb, var(--max) 80%, black);
-	}
-	.provincia {
-		text-transform: capitalize;
 	}
 	.fact {
 		font-size: 0.86rem;

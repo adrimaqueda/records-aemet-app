@@ -3,6 +3,10 @@ allowBuilds:
 
 engineStrict: true
 
+# @vercel/og va fijado a 1.0.1 (sin ^) en package.json: 1.0.2 y 1.0.3 revientan
+# al importarse en Node ESM ("Dynamic require of fs is not supported", por el
+# harfbuzzjs que empaquetan). Quitar el pin cuando lo arreglen.
+
 peerDependencyRules:
   allowedVersions:
     # @vercel/analytics 2.0.1 aún declara @sveltejs/kit ^1 || ^2; solo usamos su

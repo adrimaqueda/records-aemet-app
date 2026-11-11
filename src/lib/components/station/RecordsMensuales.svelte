@@ -7,11 +7,12 @@ negrita los del año en curso.
 <script>
 	import { fmtTemp, fmtDate, MESES } from "#lib/utils/format.js";
 	import { FAMILIAS, FAMILIA_TIPOS } from "#lib/data/data.js";
+	import { hoy } from "#lib/utils/age.js";
 	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 
 	let { detail } = $props();
 
-	const currentYear = new Date().getFullYear().toString();
+	const currentYear = $derived(hoy().slice(0, 4));
 
 	/** ¿Es este registro mensual el récord absoluto vigente de su familia?
 	 *  Se marca en color para que coincida con las cards de arriba. */

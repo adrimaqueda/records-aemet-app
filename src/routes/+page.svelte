@@ -47,7 +47,6 @@
 	let mapRef = $state(null);
 	/** Vuelo pedido antes de que existiera el mapa (estación abierta desde la URL). */
 	let vueloPendiente = null;
-	const now = new Date();
 
 	const viewPeninsula = $derived({
 		center: [-3.7, 40.5],
@@ -119,7 +118,7 @@
 					esMax: familia === "max",
 					esAbsoluto: !!ult?.esAbsoluto,
 					provisional: !!ult?.provisional,
-					daysSinceRecord: daysSince(ult?.fecha, now) ?? 100000,
+					daysSinceRecord: daysSince(ult?.fecha) ?? 100000,
 					// Con filtro de año, todas las estaciones mostradas son del mismo
 					// año: la escala de antigüedad deja de informar y la capa pinta
 					// todos los puntos igual.
@@ -244,7 +243,7 @@
 	function abrir(indicativo) {
 		const s = stations.find((x) => x.indicativo === indicativo);
 		if (!s) return;
-		const days = daysSince(ultimoVigenteEnFamilia(s, familia)?.fecha, now);
+		const days = daysSince(ultimoVigenteEnFamilia(s, familia)?.fecha);
 		// El borde del panel coincide con el color del marcador: con filtro de
 		// año el mapa pinta todos los puntos con el color vivo de la familia.
 		const color = colorForDays(familia === "max", anio == null ? days : 0);

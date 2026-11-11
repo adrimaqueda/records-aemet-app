@@ -4,6 +4,20 @@
 // Cada stop es [días desde el récord, color HSL]. La interpolación es lineal
 // componente a componente (H, S, L).
 
+/**
+ * Color plano de cada familia (máxima / mínima). La definición de referencia son
+ * los tokens CSS `--max` y `--min` de +layout.svelte, que es lo que usan los
+ * componentes; estas constantes son su espejo en hex para donde no llega el CSS
+ * (la tarjeta OG, que pinta satori en servidor). Si cambia un token, cambiar
+ * también su constante.
+ */
+export const COLOR_MAX = "#e83317"; // = hsl(8 82% 50%), --max
+export const COLOR_MIN = "#e1860e"; // = hsl(34 88% 47%), --min
+
+// Las tablas STOPS_* de abajo NO son ese color plano sino la rampa de antigüedad
+// del mapa: parten de un tono algo más vivo (para que un récord de hoy salte a
+// la vista) y se apagan hasta el gris con los años.
+
 /** Récords de "calor diurno" (TMAX más alta): rojo intenso → gris pálido. */
 export const STOPS_MAX = [
 	[0, [10, 95, 50]],

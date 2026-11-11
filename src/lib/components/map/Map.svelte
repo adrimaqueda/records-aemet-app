@@ -100,9 +100,14 @@ Uso:
 		let instance = null;
 
 		untrack(() => {
-			import("maplibre-gl")
-				.then(({ Map: MaplibreMap }) => {
+			// MapLibre 6 es solo ESM y su worker va en un fichero aparte que por
+			// defecto busca junto a su propio módulo; al empaquetarlo, esa ruta
+			// deja de existir. `?url` hace que Vite publique el worker como asset
+			// y `setWorkerUrl` le dice a MapLibre dónde ha quedado.
+			Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl-worker.mjs?url")])
+				.then(([{ Map: MaplibreMap, setWorkerUrl }, { default: workerUrl }]) => {
 					if (!mounted) return;
+					setWorkerUrl(workerUrl);
 					instance = new MaplibreMap({
 						// MapLibre mezcla opciones con Object.assign, así que la clave
 						// solo puede aparecer cuando queremos apagar el control: pasarla

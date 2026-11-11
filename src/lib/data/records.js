@@ -4,20 +4,31 @@
 import { FAMILIAS, FAMILIA_TIPOS } from "./data.js";
 
 /**
- * Devuelve el último récord de una familia ("max" o "min"), recorriendo el
- * absoluto vigente + los 12 mensuales y quedándose con el más reciente.
+ * Devuelve el último récord BATIDO de una familia ("max" o "min"), absoluto o
+ * mensual: el evento más reciente de `eventos` que superó una marca anterior.
  * Empata a favor del absoluto (cuando un mismo día bate ambos).
+ *
+ * Las marcas iniciales (las que la estación fija durante su primer año, o al
+ * reanudarse tras un parón largo; llegan sin `valorAnterior`) no cuentan como
+ * batidas, igual que en `ultimoPorTipo` del catálogo. Así el panel y la ficha
+ * dicen lo mismo que el punto del mapa: antes se miraban los récords vigentes
+ * (`vigentes` y `mensuales`, que sí incluyen esas marcas) y una estación sin
+ * récords batidos salía en gris en el mapa pero con «último récord» en su panel.
  *
  * @param {any} d  detalle de estación (stations/<indicativo>.json).
  * @param {"max"|"min"} fam  familia de récord.
  */
 export function latestInFamily(d, fam) {
-	const abs = d.vigentes[FAMILIA_TIPOS[fam].absoluto];
-	let best = abs ? { ...abs, tipo: `absoluto-${fam}`, mes: null } : null;
-	for (const m of d.mensuales ?? []) {
-		const r = m[fam];
+	let best = null;
+	for (const e of d.eventos ?? []) {
+		if (e.valorAnterior == null || !e.tipo.endsWith(`-${fam}`)) continue;
 		// Las fechas son ISO (yyyy-mm-dd): el orden lexicográfico es el cronológico.
-		if (r && (!best || r.fecha > best.fecha)) best = { ...r, tipo: `mensual-${fam}`, mes: m.mes };
+		if (
+			!best ||
+			e.fecha > best.fecha ||
+			(e.fecha === best.fecha && e.tipo.startsWith("absoluto") && !best.tipo.startsWith("absoluto"))
+		)
+			best = e;
 	}
 	return best;
 }
@@ -26,8 +37,10 @@ export function latestInFamily(d, fam) {
 // Récords VIGENTES por año (usado por el filtro de año del mapa y por la vista
 // "Vigentes" de /datos).
 //
-// `stations.json` trae, por estación, `ultimoPorTipo`: el último récord vigente
-// de cada tipo (absolutoMax, mensualMax, absolutoMin, mensualMin). No trae los
+// `stations.json` trae, por estación, `ultimoPorTipo`: el último récord batido
+// de cada tipo (absolutoMax, mensualMax, absolutoMin, mensualMin), que es además
+// el vigente salvo que la marca siga siendo la inicial de la estación (las del
+// primer año no cuentan como batidas y ahí el campo llega a null). No trae los
 // 12 mensuales vigentes —eso vive en stations/<indicativo>.json, un fetch por
 // estación—, así que la unidad que podemos contar de forma exacta para toda la
 // red es la ESTACIÓN: el año de su récord vigente más reciente por familia.

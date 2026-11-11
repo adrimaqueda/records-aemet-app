@@ -47,9 +47,8 @@ el estado "sin datos".
 		<h2>Evolución de los récords</h2>
 		<p class="caption">
 			Cómo se ha ido superando cada récord a lo largo del tiempo. Cada escalón es una nueva marca;
-			el color del punto indica su antigüedad. Cada vez que hay un periodo largo sin datos <span
-				class="gap-swatch"
-			></span>
+			en el detalle, el color de cada barra indica su antigüedad. Cada vez que hay un periodo largo
+			sin datos <span class="gap-swatch"></span>
 			, el valor de referencia se reinicia.
 		</p>
 	</div>

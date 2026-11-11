@@ -62,6 +62,8 @@ Scripts disponibles:
 | `pnpm dev`          | Servidor de desarrollo con HMR.            |
 | `pnpm build`        | Build de producción.                       |
 | `pnpm preview`      | Sirve el build de producción localmente.   |
+| `pnpm check`        | Revisa los componentes con `svelte-check`. |
+| `pnpm test`         | Tests unitarios (Vitest) de `src/lib`.     |
 | `pnpm format`       | Formatea el código con Prettier.           |
 | `pnpm format:check` | Comprueba el formato sin escribir cambios. |
 
@@ -80,9 +82,10 @@ src/
 │  ├─ data/                      # acceso a los JSON y helpers de récords
 │  ├─ geo/                       # siluetas de España y proyección lat/lon
 │  ├─ utils/                     # formato, colores, edades, temas del mapa…
-│  ├─ og/                        # generación de la tarjeta OG
+│  ├─ og/                        # tarjeta OG y sus fuentes y mapa base
 │  └─ seo.js                     # títulos y descripciones por ruta
 └─ hooks.server.js               # inyecta título, descripción y meta OG por ruta
+tests/                           # tests unitarios de los helpers de src/lib
 ```
 
 ## Licencia y créditos

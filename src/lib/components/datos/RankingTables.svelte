@@ -15,7 +15,7 @@ silenciosamente para no romper la página.
 -->
 <script>
 	import { fetchRankings, FAMILIA_OPCIONES } from "#lib/data/data.js";
-	import { capWords, fmtDateShort, fmtTemp, MESES } from "#lib/utils/format.js";
+	import { fmtDateShort, fmtProvincia, fmtTemp, MESES } from "#lib/utils/format.js";
 	import { daysSince, ageLongLabel } from "#lib/utils/age.js";
 	import Segmented from "#lib/components/ui/Segmented.svelte";
 	import { flip } from "svelte/animate";
@@ -65,7 +65,7 @@ silenciosamente para no romper la página.
 		{#snippet estacion(r)}
 			<td>
 				<a href="/estacion/{r.ind}">{r.nombre}</a>
-				<span class="prov">{capWords(r.prov)}</span>
+				<span class="prov">{fmtProvincia(r.prov)}</span>
 			</td>
 		{/snippet}
 

@@ -4,11 +4,16 @@
 //
 // La proyección lat/lon → espacio de la silueta vive en #lib/geo/siluetas.js
 // (la comparte el minimapa). BASEMAP son las transformaciones con las que se
-// colocaron esas siluetas en el mapa base (static/og/basemap.png): si se
+// colocaron esas siluetas en el mapa base (./assets/basemap.png): si se
 // regenera con otros transforms, actualizarlas.
 
-import { capWords, fmtTemp } from "#lib/utils/format.js";
+import { fmtProvincia, fmtTemp } from "#lib/utils/format.js";
 import { proyectar } from "#lib/geo/siluetas.js";
+import { COLOR_MAX, COLOR_MIN } from "#lib/utils/colors.js";
+
+/** "#rrggbb" + opacidad → "rgba(r,g,b,a)" (satori no entiende color-mix). */
+const alpha = (hex, a) =>
+	`rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",")},${a})`;
 
 const BASEMAP = { Tm: { tx: 20, ty: 15, s: 5.2 }, Tc: { tx: 35, ty: 410, s: 1.85 } };
 const MAP_LEFT = 600;
@@ -49,7 +54,7 @@ function stat(label, valor, fecha, style = {}) {
 export function ogElement(st, basemapSrc, hl) {
 	const nombre = (st.nombre || "Estación").replace(/\s+/g, " ").trim();
 	const nameSize = nombre.length > 26 ? 44 : nombre.length > 18 ? 54 : 64;
-	const prov = st.provincia ? capWords(st.provincia) : "";
+	const prov = fmtProvincia(st.provincia);
 	const max = st.vigentes?.absolutoMax;
 	const min = st.vigentes?.absolutoMin;
 
@@ -61,8 +66,7 @@ export function ogElement(st, basemapSrc, hl) {
 				left: 0,
 				width: 1200,
 				height: 630,
-				background:
-					"radial-gradient(640px 480px at 90% 6%, rgba(244,54,26,0.10), rgba(251,150,6,0.05) 42%, transparent 70%)",
+				background: `radial-gradient(640px 480px at 90% 6%, ${alpha(COLOR_MAX, 0.1)}, ${alpha(COLOR_MIN, 0.05)} 42%, transparent 70%)`,
 			},
 		}),
 		h("img", {
@@ -82,7 +86,7 @@ export function ogElement(st, basemapSrc, hl) {
 					width: 52,
 					height: 52,
 					borderRadius: 26,
-					background: "rgba(244,54,26,0.22)",
+					background: alpha(COLOR_MAX, 0.22),
 				},
 			}),
 			h("div", {
@@ -93,7 +97,7 @@ export function ogElement(st, basemapSrc, hl) {
 					width: 18,
 					height: 18,
 					borderRadius: 9,
-					background: "#F4361A",
+					background: COLOR_MAX,
 					border: "2px solid #fff",
 				},
 			}),
@@ -119,7 +123,7 @@ export function ogElement(st, basemapSrc, hl) {
 						fontSize: 21,
 						fontWeight: 700,
 						letterSpacing: 2,
-						color: "#E0481F",
+						color: COLOR_MAX,
 						textTransform: "uppercase",
 					},
 				},

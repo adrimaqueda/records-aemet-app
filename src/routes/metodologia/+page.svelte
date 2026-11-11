@@ -112,8 +112,7 @@
 				</li>
 				<li>
 					El selector <strong>Máxima / Mínima</strong>
-					cambia entre las dos familias de récord; los colores cálidos son para máxima, los naranjas para
-					mínima.
+					cambia entre las dos familias de récord; los rojos son para máxima, los naranjas para mínima.
 				</li>
 			</ul>
 		</section>

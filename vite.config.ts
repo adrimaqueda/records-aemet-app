@@ -12,9 +12,9 @@ export default defineConfig({
 			// Despliegue en Vercel. La app es un SPA que lee los datos por fetch desde
 			// HuggingFace en cliente: los shells estáticos (/, /datos, /metodologia) se
 			// prerenderizan (ver src/routes/+layout.js) y /estacion/[indicativo] se
-			// sirve por función serverless. El runtime se fija a mano porque el
-			// adaptador lo deduce de la versión local de Node y aún no admite Node 26.
-			adapter: adapter({ runtime: "nodejs24.x" }),
+			// sirve por función serverless. El runtime lo deduce el adaptador de la
+			// versión de Node con la que se hace el build (la de .nvmrc).
+			adapter: adapter(),
 		}),
 	],
 	// Solo afecta a `vite dev` en local: respeta PORT si está definido; si no, usa

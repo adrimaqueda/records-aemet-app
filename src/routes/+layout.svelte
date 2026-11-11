@@ -48,6 +48,8 @@
 		--faint: #777;
 		--line: #ededea;
 		--line-strong: #e2e1dc;
+		/* Color de cada familia. Espejo en JS (para la tarjeta OG): COLOR_MAX y
+		   COLOR_MIN en #lib/utils/colors.js. */
 		--max: hsl(8 82% 50%);
 		--min: hsl(34 88% 47%);
 		--radius: 18px;

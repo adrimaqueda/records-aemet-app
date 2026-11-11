@@ -33,10 +33,6 @@ Props:
 	let lastSig = ""; // firma del dataset ya encuadrado
 	let wasScrollable = false;
 
-	// Colores (consistentes con el mapa y los tokens --max / --min).
-	const COLOR_MAX = "hsl(8 82% 50%)";
-	const COLOR_MIN = "hsl(34 88% 47%)";
-
 	// --- geometría de la gráfica SVG ------------------------------------
 	// El eje Y vive en una canaleta fija (AX) a la izquierda; el área de barras
 	// va en un contenedor con scroll horizontal cuando no caben todas.
@@ -278,11 +274,11 @@ Props:
 		<h3>{titulo}</h3>
 		<div class="chart-legend">
 			<span class="lg">
-				<span class="sw" style:background={COLOR_MAX}></span>
+				<span class="sw" style:background="var(--max)"></span>
 				Máxima
 			</span>
 			<span class="lg">
-				<span class="sw" style:background={COLOR_MIN}></span>
+				<span class="sw" style:background="var(--min)"></span>
 				Mínima
 			</span>
 		</div>
@@ -350,9 +346,16 @@ Props:
 								y={geom.cy - hMax}
 								width={geom.barW}
 								height={hMax}
-								fill={COLOR_MAX}
+								style:fill="var(--max)"
 							/>
-							<rect class="bar" {x} y={geom.cy} width={geom.barW} height={hMin} fill={COLOR_MIN} />
+							<rect
+								class="bar"
+								{x}
+								y={geom.cy}
+								width={geom.barW}
+								height={hMin}
+								style:fill="var(--min)"
+							/>
 						</g>
 					{/each}
 					<!-- Marco de la barra activa (ratón, fijada o la última). -->
@@ -419,7 +422,7 @@ Props:
 						y={miniG.cy - mhMax}
 						width={miniG.barW}
 						height={mhMax}
-						fill={COLOR_MAX}
+						style:fill="var(--max)"
 						opacity="0.5"
 					/>
 					<rect
@@ -427,7 +430,7 @@ Props:
 						y={miniG.cy}
 						width={miniG.barW}
 						height={mhMin}
-						fill={COLOR_MIN}
+						style:fill="var(--min)"
 						opacity="0.5"
 					/>
 				{/each}

@@ -57,7 +57,7 @@ absoluto vigente como contexto. El borde toma el color del marcador.
 					</p>
 				{:else}
 					<p class="big empty">—</p>
-					<p class="when">Sin récord registrado</p>
+					<p class="when">Sin récords batidos todavía</p>
 				{/if}
 
 				{#if abs && abs.fecha !== ultimo?.fecha}

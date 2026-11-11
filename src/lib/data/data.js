@@ -13,7 +13,7 @@ export const DATA_BASE =
 // app es SPA, ir del mapa a una ficha y volver, o de /datos al mapa, volvía a
 // descargar los mismos ficheros; así se reutilizan y dos componentes que piden
 // lo mismo a la vez comparten la petición. Caduca a los 30 min porque el
-// pipeline publica datos nuevos varias veces al día; los errores no se guardan.
+// pipeline publica datos nuevos dos veces al día; los errores no se guardan.
 const TTL_MS = 30 * 60 * 1000;
 const cache = new Map();
 

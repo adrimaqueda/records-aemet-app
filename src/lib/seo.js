@@ -3,7 +3,7 @@
 // sin JavaScript (Google antes de renderizar, bots de LLMs, scrapers de redes)
 // vean título, descripción y canónica correctos en cada ruta.
 
-import { capWords, fmtTemp } from "#lib/utils/format.js";
+import { capWords, fmtProvincia, fmtTemp } from "#lib/utils/format.js";
 
 export const SITE_URL = "https://records-temperatura.adrimaqueda.com";
 export const SITE_NAME = "Récords de temperatura";
@@ -30,13 +30,17 @@ export const PAGE_META = {
 	},
 };
 
+const sinTildes = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 /** Título y descripción de la ficha de una estación a partir de su JSON de
  *  detalle (stations/[indicativo].json). */
 export function stationMeta(st) {
 	const nombre = capWords((st.nombre || "Estación").replace(/\s+/g, " ").trim());
-	const prov = st.provincia ? capWords(st.provincia) : "";
-	const lugar =
-		prov && !nombre.toLowerCase().includes(prov.toLowerCase()) ? `${nombre} (${prov})` : nombre;
+	const prov = fmtProvincia(st.provincia);
+	// Sin tildes: AEMET las pone en unos nombres y en otros no, y "Córdoba
+	// Aeropuerto (Córdoba)" sobra tanto como "Cordoba Aeropuerto (Córdoba)".
+	const yaEnNombre = prov && sinTildes(nombre).includes(sinTildes(prov));
+	const lugar = prov && !yaEnNombre ? `${nombre} (${prov})` : nombre;
 
 	const partes = [];
 	const max = st.vigentes?.absolutoMax;

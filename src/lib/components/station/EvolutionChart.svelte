@@ -39,11 +39,6 @@ hace Svelte.
 	const POINT_R_HOVER = 7;
 	const TODAY = new Date();
 
-	const FAMILY_COLOR = {
-		max: { stroke: "hsl(10 80% 48%)", fill: "hsl(10 80% 48% / 0.18)", dot: "rgb(220, 57, 24)" },
-		min: { stroke: "hsl(35 80% 50%)", fill: "hsl(35 80% 50% / 0.18)", dot: "rgb(230, 145, 26)" },
-	};
-
 	/** Geometría del gráfico: escalas, paths e hitos a partir de los eventos. */
 	function buildChart(events, width, height, sinDatos) {
 		if (width <= 0) return null;
@@ -128,7 +123,6 @@ hace Svelte.
 	}
 
 	const chart = $derived(buildChart(events, svgWidth, HEIGHT, sinDatos));
-	const fc = $derived(FAMILY_COLOR[fam]);
 	// Último récord de la serie (para el resumen por defecto de la línea de info).
 	const latest = $derived(events.reduce((a, b) => (b.fecha > a.fecha ? b : a)));
 </script>
@@ -166,6 +160,7 @@ hace Svelte.
 	height={HEIGHT}
 	role="img"
 	aria-label="Evolución del récord"
+	style:--accent="var(--{fam})"
 >
 	{#if chart}
 		<!-- Tramos sin cobertura: rayado diagonal tenue, como capa inferior. -->
@@ -215,8 +210,8 @@ hace Svelte.
 		{/each}
 
 		<!-- Área + línea escalonadas -->
-		<path d={chart.area} fill={fc.fill} />
-		<path d={chart.line} stroke={fc.stroke} class="line" fill="none" />
+		<path d={chart.area} class="area" />
+		<path d={chart.line} class="line" fill="none" />
 
 		<!-- Puntos en cada esquina (cuando se batió el récord) -->
 		{#each chart.points as p, i (p.fecha)}
@@ -224,9 +219,7 @@ hace Svelte.
 				cx={p.x}
 				cy={p.y}
 				r={hovered === i ? POINT_R_HOVER : POINT_R}
-				fill={p.provisional ? "#fff" : fc.dot}
-				stroke={p.provisional ? fc.dot : "#fff"}
-				stroke-width={p.provisional ? 2 : 1}
+				class:provisional={p.provisional}
 				onmouseenter={() => (hovered = i)}
 				onmouseleave={() => (hovered = -1)}
 				onfocus={() => (hovered = i)}
@@ -294,7 +287,12 @@ hace Svelte.
 		font-family: var(--font);
 		font-size: 11px;
 	}
+	/* El color sale del token de la familia (--accent = --max / --min). */
+	.area {
+		fill: color-mix(in srgb, var(--accent) 18%, transparent);
+	}
 	.line {
+		stroke: var(--accent);
 		stroke-width: 1.8;
 		stroke-linejoin: round;
 	}
@@ -307,10 +305,19 @@ hace Svelte.
 		}
 	}
 	circle {
+		fill: var(--accent);
+		stroke: #fff;
+		stroke-width: 1;
 		cursor: pointer;
 		transition: r 0.12s ease;
 	}
+	/* Provisional: punto hueco. */
+	circle.provisional {
+		fill: #fff;
+		stroke: var(--accent);
+		stroke-width: 2;
+	}
 	circle:focus {
-		outline: 2px solid color-mix(in srgb, var(--max) 35%, white);
+		outline: 2px solid color-mix(in srgb, var(--accent) 35%, white);
 	}
 </style>

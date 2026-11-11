@@ -640,8 +640,8 @@
 			"minzoom": 8,
 			"filter": [
 				"all",
-				[">=", ["get", "admin_level"], 3],
-				["<=", ["get", "admin_level"], 6],
+				[">=", ["coalesce", ["get", "admin_level"], -1], 3],
+				["<=", ["coalesce", ["get", "admin_level"], 9999], 6],
 				["!=", ["get", "maritime"], 1],
 				["!=", ["get", "disputed"], 1],
 				["!", ["has", "claimed_by"]]
@@ -828,7 +828,7 @@
 			"minzoom": 11,
 			"filter": [
 				"all",
-				["<=", ["get", "ref_length"], 6],
+				["<=", ["coalesce", ["get", "ref_length"], 9999], 6],
 				["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false],
 				["match", ["get", "network"], ["us-highway", "us-interstate", "us-state"], false, true]
 			],
@@ -852,7 +852,7 @@
 			"minzoom": 11,
 			"filter": [
 				"all",
-				["<=", ["get", "ref_length"], 6],
+				["<=", ["coalesce", ["get", "ref_length"], 9999], 6],
 				["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false],
 				["match", ["get", "network"], ["us-interstate"], true, false]
 			],
@@ -876,7 +876,7 @@
 			"minzoom": 12,
 			"filter": [
 				"all",
-				["<=", ["get", "ref_length"], 6],
+				["<=", ["coalesce", ["get", "ref_length"], 9999], 6],
 				["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false],
 				["match", ["get", "network"], ["us-highway", "us-state"], true, false]
 			],
@@ -1079,7 +1079,11 @@
 			"source-layer": "place",
 			"minzoom": 2,
 			"maxzoom": 9,
-			"filter": ["all", ["==", ["get", "class"], "country"], [">=", ["get", "rank"], 3]],
+			"filter": [
+				"all",
+				["==", ["get", "class"], "country"],
+				[">=", ["coalesce", ["get", "rank"], -1], 3]
+			],
 			"layout": {
 				"text-field": ["coalesce", ["get", "name:es"], ["get", "name:latin"], ["get", "name"]],
 				"text-font": ["Noto Sans Bold"],

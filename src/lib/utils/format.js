@@ -51,6 +51,31 @@ export function capWords(s) {
 		.replace(/(^|[\s/(.'’-])\p{L}/gu, (c) => c.toUpperCase());
 }
 
+// AEMET da las provincias en mayúsculas y sin tildes, y dos de ellas con dos
+// grafías. Aquí van solo las que capWords no deja bien; son los mismos nombres
+// que publica el pipeline en los grupos de stats.json.
+const PROVINCIAS = {
+	ALMERIA: "Almería",
+	"ARABA/ALAVA": "Araba/Álava",
+	AVILA: "Ávila",
+	BALEARES: "Illes Balears",
+	CACERES: "Cáceres",
+	CADIZ: "Cádiz",
+	CASTELLON: "Castellón",
+	CORDOBA: "Córdoba",
+	JAEN: "Jaén",
+	LEON: "León",
+	MALAGA: "Málaga",
+	"SANTA CRUZ DE TENERIFE": "Santa Cruz de Tenerife",
+	"STA. CRUZ DE TENERIFE": "Santa Cruz de Tenerife",
+};
+
+/** Nombre presentable de una provincia de AEMET: "CORDOBA" → "Córdoba". */
+export function fmtProvincia(p) {
+	if (!p) return "";
+	return PROVINCIAS[String(p).trim().toUpperCase()] ?? capWords(p);
+}
+
 export function tipoLabel(tipo, mes) {
 	if (tipo === "absoluto-max") return "Récord absoluto de máxima";
 	if (tipo === "absoluto-min") return "Récord de noche más cálida";
