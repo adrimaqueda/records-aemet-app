@@ -7,4 +7,6 @@ export const prerender = false;
 // El detalle se pide aquí (sin await, la página resuelve la promesa con
 // {#await}) para que SvelteKit lo precargue al pasar el ratón por cualquier
 // enlace a la ficha (data-sveltekit-preload-data="hover" en app.html).
-export const load = ({ params }) => ({ detail: fetchStationDetail(params.indicativo) });
+export const load = ({ params, fetch }) => ({
+	detail: fetchStationDetail(params.indicativo, fetch),
+});

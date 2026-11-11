@@ -44,11 +44,11 @@ export const fmtDateShort = dateFormat({ day: "numeric", month: "short", year: "
 /** "2026-06-18" → "18 jun". */
 export const fmtDayMonth = dateFormat({ day: "numeric", month: "short" });
 
-/** "MADRID, RETIRO" → "Madrid, Retiro". */
+/** "MADRID, RETIRO" → "Madrid, Retiro"; "CASTELL D'ARO" → "Castell D'Aro". */
 export function capWords(s) {
 	return String(s)
 		.toLowerCase()
-		.replace(/(^|[\s/(.-])\p{L}/gu, (c) => c.toUpperCase());
+		.replace(/(^|[\s/(.'’-])\p{L}/gu, (c) => c.toUpperCase());
 }
 
 export function tipoLabel(tipo, mes) {

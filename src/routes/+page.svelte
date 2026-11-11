@@ -9,7 +9,7 @@
 	import RecientesPanel from "#lib/components/map/RecientesPanel.svelte";
 	import Segmented from "#lib/components/ui/Segmented.svelte";
 	import {
-		fetchStats,
+		fetchGeneradoEn,
 		FAMILIAS,
 		FAMILIA_OPCIONES,
 		FAMILIA_SHORT,
@@ -28,7 +28,7 @@
 	// $state.raw: el catálogo (cientos de estaciones) se sustituye entero y
 	// nunca se muta, así que no hace falta el proxy profundo de $state.
 	let stations = $state.raw([]);
-	/** Fecha de la última actualización del dataset (la publica el pipeline en stats.json). */
+	/** Fecha de la última actualización del dataset (`generadoEn`, la publica el pipeline). */
 	let ultimaActualizacion = $state(null);
 	let loading = $state(true);
 	let error = $state(null);
@@ -71,11 +71,11 @@
 			.catch((e) => (error = String(e)))
 			.finally(() => {
 				loading = false;
-				// stats.json solo aporta la fecha de actualización: se pide después
-				// para no competir en ancho de banda con stations.json.
-				fetchStats()
-					.then((s) => (ultimaActualizacion = s.generadoEn))
-					.catch((e) => console.warn("No se pudo cargar stats.json", e));
+				// La fecha de actualización se pide después, para no competir en
+				// ancho de banda con stations.json.
+				fetchGeneradoEn()
+					.then((t) => (ultimaActualizacion = t))
+					.catch((e) => console.warn("No se pudo cargar la fecha de actualización", e));
 			});
 	});
 
@@ -260,6 +260,11 @@
 	// se restaura al ir atrás/adelante.
 
 	const vista = $derived({ familia, anio, estacion: selected?.indicativo ?? null });
+	/** La entrada actual del historial la creó focusStation al abrir una
+	 *  estación. Se lleva aquí y no se lee de `page.state` al escribir, porque
+	 *  `page.state` se actualiza de forma asíncrona tras cada goto: leerlo justo
+	 *  después de apilar devolvía aún el estado anterior y pisaba la marca. */
+	let apilada = false;
 
 	/** URL de una vista, solo con lo que difiere de la vista por defecto. */
 	function urlDeVista(v) {
@@ -281,7 +286,7 @@
 			goto(urlDeVista(v), {
 				shallow: true,
 				replace: true,
-				state: { ...v, apilada: page.state.apilada ?? false },
+				state: { ...v, apilada },
 			}),
 		);
 	});
@@ -291,6 +296,7 @@
 	$effect(() => {
 		const v = page.state;
 		if (!("familia" in v)) return;
+		apilada = v.apilada ?? false;
 		untrack(() => {
 			if (v.familia !== familia) familia = v.familia;
 			if (v.anio !== anio) anio = v.anio;
@@ -307,7 +313,8 @@
 	function focusStation(indicativo) {
 		if (!selected && !loading) {
 			const v = { ...vista, estacion: indicativo };
-			goto(urlDeVista(v), { shallow: true, state: { ...v, apilada: true } });
+			apilada = true;
+			goto(urlDeVista(v), { shallow: true, state: { ...v, apilada } });
 		}
 		abrir(indicativo);
 	}
@@ -315,7 +322,7 @@
 	function cerrarEstacion() {
 		// Si la abrimos nosotros, cerrar es volver atrás (así no queda una
 		// entrada huérfana); si venía en la URL, simplemente se cierra.
-		if (page.state.apilada && page.state.estacion) history.back();
+		if (apilada && selected) history.back();
 		else selected = null;
 	}
 </script>

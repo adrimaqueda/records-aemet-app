@@ -48,6 +48,8 @@ Uso:
 	let mapReady = $state(false);
 	// Estilo que tiene cargado la instancia (no reactivo: solo lo lee el effect).
 	let appliedStyleUrl = null;
+	// Última vista (props) que se le ha aplicado a la instancia; ídem.
+	let appliedView = null;
 
 	// Tema activo. Se inicializa con la prop `theme` y a partir de ahí lo
 	// controla el selector de MapControls vía `setTheme` (contexto).
@@ -120,6 +122,7 @@ Uso:
 					});
 					map = instance;
 					appliedStyleUrl = styleUrl;
+					appliedView = { longitude, latitude, zoom };
 					onReady?.(instance);
 				})
 				.catch((err) => {
@@ -135,15 +138,22 @@ Uso:
 		};
 	}
 
-	// Cambios reactivos de centro/zoom.
+	// Cambios reactivos de centro/zoom. Solo reacciona a un cambio de las PROPS
+	// respecto a la última vista aplicada, no a dónde esté la cámara: si se
+	// comparase con la cámara, el primer pase (al crearse la instancia) desharía
+	// cualquier movimiento hecho en `onReady` y devolvería el mapa a la vista
+	// inicial.
 	$effect(() => {
-		if (!map) return;
-		const c = map.getCenter();
-		const moved = Math.abs(c.lng - longitude) > 0.0001 || Math.abs(c.lat - latitude) > 0.0001;
-		const zoomed = Math.abs(map.getZoom() - zoom) > 0.01;
-		if (moved || zoomed) {
-			map.flyTo({ center: [longitude, latitude], zoom, essential: true });
-		}
+		const view = { longitude, latitude, zoom };
+		if (!map || !appliedView) return;
+		if (
+			view.longitude === appliedView.longitude &&
+			view.latitude === appliedView.latitude &&
+			view.zoom === appliedView.zoom
+		)
+			return;
+		appliedView = view;
+		map.flyTo({ center: [longitude, latitude], zoom, essential: true });
 	});
 
 	// Cambio reactivo de tema. NO tocamos `mapReady`: así los hijos (capas de

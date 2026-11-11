@@ -4,9 +4,10 @@ RecientesPanel.svelte — listado de estaciones con récord destacado.
 
 Caja flotante con paginación de 10 en 10. En móvil va pegada al borde inferior;
 en escritorio la coloca la página, debajo de la HUD en una misma columna, y la
-lista hace scroll por dentro si no cabe. Lleva un botón en la cabecera para colapsar/expandir el listado. Por defecto lista
-los récords de los últimos 15 días; con el filtro de año activo la página le
-pasa las estaciones de ese año y cambia el título.
+lista hace scroll por dentro si no cabe. Lleva un botón en la cabecera para
+colapsar/expandir el listado. Por defecto lista los récords de los últimos 15
+días; con el filtro de año activo la página le pasa las estaciones de ese año y
+cambia el título.
 
 Props:
   items:      array de { s, ult, n } generado en la página.

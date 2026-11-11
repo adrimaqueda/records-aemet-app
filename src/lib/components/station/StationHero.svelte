@@ -15,15 +15,17 @@ los tokens de diseño globales (+layout.svelte).
 
 	<div class="meta">
 		<span class="chip provincia">{detail.provincia.toLowerCase()}</span>
-		<span class="fact"><b>{detail.altitud}</b> m</span>
+		<span class="fact">
+			<b>{detail.altitud}</b>
+			m
+		</span>
 		<span class="fact code">{detail.indicativo}</span>
 	</div>
 
 	<p class="span">
-		<b>{detail.diasConDatos.toLocaleString("es-ES")}</b> días registrados
-		<span class="range"
-			>· {fmtDate(detail.datosDesde)} – {fmtDate(detail.datosHasta)}</span
-		>
+		<b>{detail.diasConDatos.toLocaleString("es-ES")}</b>
+		días registrados
+		<span class="range">· {fmtDate(detail.datosDesde)} – {fmtDate(detail.datosHasta)}</span>
 	</p>
 </header>
 

@@ -2,7 +2,7 @@
 @component
 StationsLayer.svelte — capa especializada de marcadores de estación.
 
-Sobre una única fuente GeoJSON añade 4 capas al mapa padre:
+Sobre una única fuente GeoJSON añade 6 capas al mapa padre:
 
   • stations-halo      — glow difuso bajo los récords del último mes (≤30 días).
   • stations-abs-ring  — anillo blanco para récords ABSOLUTOS recientes.
@@ -14,7 +14,6 @@ Sobre una única fuente GeoJSON añade 4 capas al mapa padre:
                          primeras para los últimos 15 días; los de 16-30 días
                          sólo aparecen al hacer zoom. Los provisionales llevan
                          un prefijo "~".
-
   • stations-selected   — bajo el círculo de la estación abierta en el panel:
                          disco blanco con borde en tinta que la destaca.
   • stations-pulse      — onda que se expande una vez al llegar a ella.
@@ -107,7 +106,7 @@ Propiedades esperadas en cada feature:
 	];
 
 	// Cómo se desvía cada elemento respecto al radio base del círculo:
-	const RING_GAP = 1.6; // el anillo blanco va 3 px POR FUERA del círculo
+	const RING_GAP = 1.6; // el anillo blanco es 1,6× el círculo (3 px por fuera como mínimo)
 	const HALO_SCALE = 1.7; // el halo (glow) es ~1,7× el círculo
 	const HALO_MAX_DAYS = 30; // por encima de esto el halo se apaga del todo
 
@@ -197,7 +196,7 @@ Propiedades esperadas en cada feature:
 		0,
 	];
 
-	// Anillo de récord absoluto: el mismo círculo, RING_GAP px por fuera. Su
+	// Anillo de récord absoluto: el mismo círculo, RING_GAP veces mayor. Su
 	// presencia se controla aparte con ringOpacity (se desvanece en años).
 	const ringRadius = buildRadius((r) => Math.max(r * RING_GAP, r + 3), [8, 16]);
 

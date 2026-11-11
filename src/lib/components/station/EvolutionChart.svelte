@@ -4,8 +4,8 @@ EvolutionChart.svelte — gráfico de área escalonada de UNA serie de récords.
 
 Recibe los eventos ya filtrados (al menos uno) de una familia ("max"/"min") y
 dibuja el SVG: escalera de récords (cada peldaño es una nueva marca), bandas de
-"sin datos" y los puntos coloreados por antigüedad. Encima, una línea de info que muestra el
-último récord o el punto bajo el cursor.
+"sin datos" y un punto por récord (hueco si es provisional). Encima, una línea
+de info que muestra el último récord o el punto bajo el cursor.
 
 Mide su propio ancho (`svgWidth`), así que cada instancia es independiente.
 La geometría se calcula con d3 (escalas + generadores de path); el render lo
@@ -111,8 +111,10 @@ hace Svelte.
 						{ value: yMax, y: y(yMax) },
 						{ value: yMin, y: y(yMin) },
 					];
-		// Ticks X: primer año y año actual.
-		const firstYear = first.getFullYear();
+		// Ticks X: primer año y año actual. El primero sale de la fecha civil del
+		// dataset (UTC, como en format.js): con la hora local, un récord de un
+		// 1 de enero aparecería en el año anterior al oeste de Greenwich.
+		const firstYear = first.getUTCFullYear();
 		const lastYear = last.getFullYear();
 		const yearTicks =
 			firstYear === lastYear

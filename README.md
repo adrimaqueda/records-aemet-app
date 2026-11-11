@@ -35,12 +35,14 @@ desde el navegador.
 
 ## Stack
 
-- [SvelteKit 2](https://svelte.dev/docs/kit) + [Svelte 5](https://svelte.dev/docs/svelte)
+- [SvelteKit 3](https://svelte.dev/docs/kit) + [Svelte 5](https://svelte.dev/docs/svelte)
   (runes), desplegado en Vercel con `@sveltejs/adapter-vercel`.
 - [MapLibre GL JS](https://maplibre.org/) con tiles vectoriales de
   [OpenFreeMap](https://openfreemap.org/).
-- La app corre como SPA (`ssr = false`): los _shells_ estáticos (`/`, `/datos`,
-  `/metodologia`) se prerenderizan y los datos se cargan en cliente.
+- La app corre como SPA (`ssr = false` por defecto): los _shells_ estáticos (`/`,
+  `/datos`, `/metodologia`) se prerenderizan y los datos se cargan en cliente.
+  `/datos` y `/metodologia` sí renderizan su contenido en el prerender para que
+  sea indexable; `/estacion/[indicativo]` se sirve por función _serverless_.
 
 ## Desarrollo
 
@@ -71,13 +73,16 @@ src/
 │  ├─ +page.svelte               # mapa principal
 │  ├─ datos/                     # agregados y clasificaciones
 │  ├─ metodologia/               # explicación del proyecto
-│  └─ estacion/[indicativo]/     # ficha de estación + endpoint de imagen OG
+│  ├─ estacion/[indicativo]/     # ficha de estación + endpoint de imagen OG
+│  └─ sitemap.xml/               # sitemap dinámico (una URL por estación)
 ├─ lib/
 │  ├─ components/                # map/ · station/ · datos/ · ui/
 │  ├─ data/                      # acceso a los JSON y helpers de récords
+│  ├─ geo/                       # siluetas de España y proyección lat/lon
 │  ├─ utils/                     # formato, colores, edades, temas del mapa…
-│  └─ og/                        # generación de la tarjeta OG
-└─ hooks.server.js               # reescribe las meta og:image por estación
+│  ├─ og/                        # generación de la tarjeta OG
+│  └─ seo.js                     # títulos y descripciones por ruta
+└─ hooks.server.js               # inyecta título, descripción y meta OG por ruta
 ```
 
 ## Licencia y créditos

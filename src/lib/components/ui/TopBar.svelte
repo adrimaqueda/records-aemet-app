@@ -10,12 +10,12 @@ TopBar.svelte — barra de navegación superior compartida (estación, datos…)
 
 <nav class="topbar">
 	<a class="back" href="/">
-		<span aria-hidden="true">←</span> Mapa
+		<span aria-hidden="true">←</span>
+		Mapa
 	</a>
 	<div class="links">
 		{#if current !== "datos"}<a href="/datos">Datos</a>{/if}
-		{#if current !== "metodologia"}<a href="/metodologia">Metodología</a
-			>{/if}
+		{#if current !== "metodologia"}<a href="/metodologia">Metodología</a>{/if}
 	</div>
 </nav>
 

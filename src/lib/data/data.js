@@ -17,10 +17,12 @@ export const DATA_BASE =
 const TTL_MS = 30 * 60 * 1000;
 const cache = new Map();
 
-function fetchJson(path) {
+// `fetchFn` deja que un `load` pase el fetch de SvelteKit (lo pide así para
+// poder seguir la petición; con window.fetch avisa en dev).
+function fetchJson(path, fetchFn = fetch) {
 	const hit = cache.get(path);
 	if (hit && Date.now() - hit.t < TTL_MS) return hit.p;
-	const p = fetch(`${DATA_BASE}/${path}`).then((res) => {
+	const p = fetchFn(`${DATA_BASE}/${path}`).then((res) => {
 		if (!res.ok) throw new Error(`${path}: ${res.status}`);
 		return res.json();
 	});
@@ -34,10 +36,10 @@ function fetchJson(path) {
 }
 
 /** Catálogo ligero de estaciones activas (lo que pinta el mapa). */
-export const fetchStations = () => fetchJson("stations.json");
+export const fetchStations = (fetchFn) => fetchJson("stations.json", fetchFn);
 /** Detalle completo de una estación: vigentes, mensuales, eventos y huecos. */
-export const fetchStationDetail = (indicativo) =>
-	fetchJson(`stations/${encodeURIComponent(indicativo)}.json`);
+export const fetchStationDetail = (indicativo, fetchFn) =>
+	fetchJson(`stations/${encodeURIComponent(indicativo)}.json`, fetchFn);
 /** Precarga el detalle (p. ej. al pasar el ratón por una fila) para que el
  *  panel o la ficha abran al instante. Ignora errores: ya los mostrará quien
  *  lo pida de verdad. */
@@ -48,6 +50,10 @@ export const fetchStats = () => fetchJson("stats.json");
 /** Clasificaciones precalculadas para /datos: tops absolutos y por mes,
  *  récords recientes, longevos, mayor salto y estaciones más activas. */
 export const fetchRankings = () => fetchJson("rankings.json");
+/** Momento (ISO) en que el pipeline generó los datos publicados. Sale de
+ *  rankings.json y no de stats.json —los dos llevan `generadoEn` y se generan
+ *  en la misma pasada— porque pesa ~40 kB frente a 1,2 MB. */
+export const fetchGeneradoEn = () => fetchRankings().then((r) => r.generadoEn);
 
 // Selector simplificado: máxima (calor diurno) vs mínima (noche cálida).
 // Cada "familia" agrupa el récord absoluto y el mensual; el indicador
