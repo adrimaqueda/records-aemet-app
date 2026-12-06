@@ -41,7 +41,8 @@
 			<p>
 				Para cada estación, recorremos su serie diaria de temperatura máxima (TMAX) y mínima (TMIN)
 				y registramos un "evento de récord" cada vez que el valor supera a todos los anteriores
-				dentro de su categoría. Distinguimos cuatro categorías:
+				dentro de su categoría (o queda por debajo, en los récords de frío). Distinguimos tres
+				familias, cada una con su récord absoluto y su récord mensual:
 			</p>
 			<dl class="grid">
 				<dt>Absoluto · día más caluroso</dt>
@@ -53,11 +54,20 @@
 					jamás registrada en esa estación.
 				</dd>
 
+				<dt>Absoluto · noche más fría</dt>
+				<dd>
+					TMIN más <em>baja</em>
+					jamás registrada en esa estación.
+				</dd>
+
 				<dt>Mensual · día más caluroso de [mes]</dt>
 				<dd>TMAX más alta jamás registrada en esa estación durante ese mes calendario.</dd>
 
 				<dt>Mensual · noche más cálida de [mes]</dt>
 				<dd>TMIN más alta jamás registrada en esa estación durante ese mes calendario.</dd>
+
+				<dt>Mensual · noche más fría de [mes]</dt>
+				<dd>TMIN más baja jamás registrada en esa estación durante ese mes calendario.</dd>
 			</dl>
 
 			<p>
@@ -75,14 +85,22 @@
 		</section>
 
 		<section>
-			<h2>"Mínima más alta" en vez de "mínima absoluta"</h2>
+			<h2>Dos récords de mínima: la más alta y la más baja</h2>
 			<p>
-				Una decisión semántica importante: cuando hablamos de récords de temperatura <em>mínima</em>
-				, nos referimos a la
-				<strong>TMIN más alta</strong>
-				(la "noche más cálida") y no a la TMIN más baja. Las noches que no se enfrían son uno de los indicadores
-				climáticos más sensibles al calentamiento, mientras que los récords de frío extremo son cada vez
-				menos relevantes a escala global.
+				La temperatura mínima tiene dos récords con lecturas distintas. La
+				<strong>mínima alta</strong>
+				(la "noche más cálida", la TMIN más alta) mide las noches que no se enfrían, uno de los indicadores
+				climáticos más sensibles al calentamiento. La
+				<strong>mínima baja</strong>
+				(la "noche más fría", la TMIN más baja) es el récord de frío clásico, y sirve de contrapunto:
+				en un clima que se calienta se baten cada vez menos. En los años 50 la red batía unos dos récords
+				de calor por cada uno de frío; en los años 2020, más de seis.
+			</p>
+			<p>
+				Los récords de frío siguen exactamente las mismas reglas que los demás (madurez de la serie,
+				reinicio tras un parón y empates que no cuentan); solo cambia el sentido: un récord de frío
+				se bate cuando la mínima queda <em>por debajo</em>
+				de todas las anteriores.
 			</p>
 		</section>
 
@@ -111,8 +129,9 @@
 					alrededor del punto indica que el último récord fue absoluto (y no solo mensual).
 				</li>
 				<li>
-					El selector <strong>Máxima / Mínima</strong>
-					cambia entre las dos familias de récord; los rojos son para máxima, los naranjas para mínima.
+					El selector <strong>Máxima / Mín. alta / Mín. baja</strong>
+					cambia entre las tres familias de récord: rojo para la máxima, naranja para la mínima alta y
+					azul para la mínima baja. El mapa enseña una sola familia cada vez.
 				</li>
 			</ul>
 		</section>

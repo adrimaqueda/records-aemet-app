@@ -1,8 +1,8 @@
 <!--
 @component
 RecordsEvolution.svelte — sección "Evolución de los récords" de la ficha de
-estación. Orquesta dos bloques (máxima · día más caluroso, y mínima · noche más
-cálida); en cada uno, un selector elige entre el récord absoluto o el de un mes.
+estación. Orquesta tres bloques (máxima · día más caluroso, mínima alta · noche
+más cálida y mínima baja · noche más fría); en cada uno, un selector elige entre el récord absoluto o el de un mes.
 
 No dibuja nada por su cuenta: delega el gráfico en <EvolutionChart> y el detalle
 en <RecordDetailList>. Aquí solo viven el filtrado de eventos, los selectores y
@@ -25,15 +25,22 @@ el estado "sin datos".
 		},
 		{
 			fam: "min",
-			titulo: "Evolución de la mínima",
+			titulo: "Evolución de la mínima alta",
 			subtitulo: "noche más cálida",
 			emptyAbs: 'Sin récords de "noche más cálida" batidos en esta estación.',
 			emptyMes: (m) => `Sin récords de "noche más cálida" de ${MESES[m]} todavía.`,
 		},
+		{
+			fam: "frio",
+			titulo: "Evolución de la mínima baja",
+			subtitulo: "noche más fría",
+			emptyAbs: 'Sin récords de "noche más fría" batidos en esta estación.',
+			emptyMes: (m) => `Sin récords de "noche más fría" de ${MESES[m]} todavía.`,
+		},
 	];
 
 	/** Selección de cada bloque: "absoluto" o el número de mes ("1".."12"). */
-	let sel = $state({ max: "absoluto", min: "absoluto" });
+	let sel = $state({ max: "absoluto", min: "absoluto", frio: "absoluto" });
 
 	/** Eventos de la estación para una familia y selección. */
 	function eventsFor(fam, s) {

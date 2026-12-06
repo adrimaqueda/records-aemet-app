@@ -1,13 +1,15 @@
 <!--
 @component
 Segmented.svelte — control segmentado con una píldora que se desliza bajo la
-opción activa (familia máx/mín en el mapa, vistas y clasificaciones de /datos).
+opción activa (familia de récord en el mapa, vistas y clasificaciones de /datos).
 
 La píldora toma el color de `--seg-accent` si algún ancestro lo define (por
 defecto, tinta). `small` reduce el texto; `full` lo estira a todo el ancho.
 -->
 <script>
-	/** @type {{ options: {id: any, label: string}[], value: any, label: string, small?: boolean, full?: boolean }} */
+	import FamiliaIcon from "./FamiliaIcon.svelte";
+
+	/** @type {{ options: {id: any, label: string, icon?: "max" | "min" | "frio"}[], value: any, label: string, small?: boolean, full?: boolean }} */
 	let { options, value = $bindable(), label, small = false, full = false } = $props();
 </script>
 
@@ -28,6 +30,7 @@ defecto, tinta). `small` reduce el texto; `full` lo estira a todo el ancho.
 			aria-pressed={o.id === value}
 			onclick={() => (value = o.id)}
 		>
+			{#if o.icon}<FamiliaIcon fam={o.icon} size={small ? 11 : 13} />{/if}
 			{o.label}
 		</button>
 	{/each}
@@ -67,6 +70,10 @@ defecto, tinta). `small` reduce el texto; `full` lo estira a todo el ancho.
 	}
 	button {
 		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.3rem;
 		background: none;
 		border: none;
 		padding: 0.4rem 0.85rem;
@@ -78,6 +85,11 @@ defecto, tinta). `small` reduce el texto; `full` lo estira a todo el ancho.
 		border-radius: 999px;
 		white-space: nowrap;
 		transition: color 0.2s ease;
+	}
+	/* A todo el ancho (el HUD del mapa, con tres familias e icono) el hueco
+	   por botón es justo: menos relleno lateral para que quepa la etiqueta. */
+	.full button {
+		padding-inline: 0.45rem;
 	}
 	.small button {
 		padding: 0.3rem 0.7rem;

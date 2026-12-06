@@ -18,7 +18,7 @@ con la estación proyectada encima, así la ficha no arranca un segundo MapLibre
 con su estilo y sus teselas solo para enseñar una silueta.
 
 Uso:
-  <StationMinimap {detail} color={colorForDays(true, daysSince(fecha))} />
+  <StationMinimap {detail} color={colorForDays("max", daysSince(fecha))} />
 -->
 <script>
 	import Map from "#lib/components/map/Map.svelte";

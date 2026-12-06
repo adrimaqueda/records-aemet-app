@@ -2,8 +2,8 @@
 @component
 EvolutionChart.svelte — gráfico de área escalonada de UNA serie de récords.
 
-Recibe los eventos ya filtrados (al menos uno) de una familia ("max"/"min") y
-dibuja el SVG: escalera de récords (cada peldaño es una nueva marca), bandas de
+Recibe los eventos ya filtrados (al menos uno) de una familia ("max"/"min"/"frio")
+y dibuja el SVG: escalera de récords (cada peldaño es una nueva marca), bandas de
 "sin datos" y un punto por récord (hueco si es provisional). Encima, una línea
 de info que muestra el último récord o el punto bajo el cursor.
 
@@ -16,11 +16,12 @@ hace Svelte.
 	import { ageDurationLabel, ageLongLabel, daysSince } from "#lib/utils/age.js";
 	import { isMobile } from "#lib/utils/viewport.svelte.js";
 	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
+	import { esDescendente } from "#lib/data/data.js";
 	import { scaleLinear, scaleTime } from "d3-scale";
 	import { extent } from "d3-array";
 	import { area as d3area, curveStepAfter, line as d3line } from "d3-shape";
 
-	/** @type {{ events: any[], fam: "max" | "min", sinDatos?: any[] }} */
+	/** @type {{ events: any[], fam: "max" | "min" | "frio", sinDatos?: any[] }} */
 	let { events, fam, sinDatos = [] } = $props();
 
 	// SVG sin viewBox: medimos el ancho real en píxeles para que el tamaño del
@@ -40,7 +41,7 @@ hace Svelte.
 	const TODAY = new Date();
 
 	/** Geometría del gráfico: escalas, paths e hitos a partir de los eventos. */
-	function buildChart(events, width, height, sinDatos) {
+	function buildChart(events, width, height, sinDatos, descendente) {
 		if (width <= 0) return null;
 		const asc = [...events].sort((a, b) => a.fecha.localeCompare(b.fecha));
 
@@ -91,9 +92,11 @@ hace Svelte.
 			.x((d) => x(d.t))
 			.y((d) => y(d.v))
 			.curve(curveStepAfter)(series);
+		// En frío la escalera baja: el área se rellena desde arriba, para que
+		// el récord "crezca" hacia el extremo igual que en calor.
 		const area = d3area()
 			.x((d) => x(d.t))
-			.y0(baseline)
+			.y0(descendente ? PAD.top : baseline)
 			.y1((d) => y(d.v))
 			.curve(curveStepAfter)(series);
 
@@ -122,7 +125,7 @@ hace Svelte.
 		return { line, area, points: pts, gaps, baseline, rightEdge, yLabels, yearTicks };
 	}
 
-	const chart = $derived(buildChart(events, svgWidth, HEIGHT, sinDatos));
+	const chart = $derived(buildChart(events, svgWidth, HEIGHT, sinDatos, esDescendente(fam)));
 	// Último récord de la serie (para el resumen por defecto de la línea de info).
 	const latest = $derived(events.reduce((a, b) => (b.fecha > a.fecha ? b : a)));
 </script>
@@ -287,7 +290,7 @@ hace Svelte.
 		font-family: var(--font);
 		font-size: 11px;
 	}
-	/* El color sale del token de la familia (--accent = --max / --min). */
+	/* El color sale del token de la familia (--accent = --max / --min / --frio). */
 	.area {
 		fill: color-mix(in srgb, var(--accent) 18%, transparent);
 	}

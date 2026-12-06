@@ -70,8 +70,9 @@
 	// --- derivaciones ---------------------------------------------------
 
 	/** Filas del agregado de grupo (stats.json): cada fila es una tupla con las
-	 *  claves de `rowFields`. Por barra: récords de máxima/mínima (absoluto +
-	 *  mensual) y el % de estaciones que batieron récord de cada familia. */
+	 *  claves de `rowFields`. Por barra: récords de cada familia (absoluto +
+	 *  mensual) y el % de estaciones que batieron récord de cada una. Las
+	 *  claves de frío pueden faltar en un stats.json anterior a la familia. */
 	function rowsForGroup(s) {
 		const row = (tupla, label, labelLong) => {
 			const r = Object.fromEntries(s.rowFields.map((k, i) => [k, tupla[i]]));
@@ -82,8 +83,10 @@
 				labelLong,
 				recordsMax: r.absolutoMax + r.mensualMax,
 				recordsMin: r.absolutoMin + r.mensualMin,
+				recordsFrio: (r.absolutoFrio ?? 0) + (r.mensualFrio ?? 0),
 				pctMax: denom > 0 ? (r.estacionesBatieronMax / denom) * 100 : 0,
 				pctMin: denom > 0 ? (r.estacionesBatieronMin / denom) * 100 : 0,
+				pctFrio: denom > 0 ? ((r.estacionesBatieronFrio ?? 0) / denom) * 100 : 0,
 			};
 		};
 		if (vista === "anual") {
@@ -104,6 +107,7 @@
 			labelLong,
 			recordsMax: eventos.filter((e) => e.tipo.endsWith("-max")).length,
 			recordsMin: eventos.filter((e) => e.tipo.endsWith("-min")).length,
+			recordsFrio: eventos.filter((e) => e.tipo.endsWith("-frio")).length,
 			estacionesConDatos: 0,
 		});
 		const anioDe = (e) => +e.fecha.slice(0, 4);
@@ -180,6 +184,19 @@
 	// Resúmenes
 	const totalMax = $derived(sum(data, (d) => d.recordsMax));
 	const totalMin = $derived(sum(data, (d) => d.recordsMin));
+	const totalFrio = $derived(sum(data, (d) => d.recordsFrio));
+	/** Récords de calor (máxima + mínima alta) por cada récord de frío en lo
+	 *  que se ve: el titular de la comparación. null si no hay frío. */
+	const ratioCalorFrio = $derived(totalFrio > 0 ? (totalMax + totalMin) / totalFrio : null);
+	const fmtRatio = (r) => r.toLocaleString("es-ES", { maximumFractionDigits: r < 10 ? 1 : 0 });
+	/** El mismo cociente en el último año de la serie anual: el del periodo
+	 *  entero lo aplana el siglo XX y el contraste está en lo reciente. */
+	const ultimoAnio = $derived(vista === "anual" ? data.at(-1) : null);
+	const ratioUltimo = $derived(
+		ultimoAnio?.recordsFrio > 0
+			? (ultimoAnio.recordsMax + ultimoAnio.recordsMin) / ultimoAnio.recordsFrio
+			: null,
+	);
 </script>
 
 <svelte:head>
@@ -197,7 +214,8 @@
 				vigente más reciente. Es la misma cuenta que el filtro de año del mapa.
 			{:else}
 				Agregado histórico de récords batidos en la red AEMET, con el porcentaje de estaciones que
-				vivieron al menos un récord en cada periodo. Máxima y mínima se muestran por separado.
+				vivieron al menos un récord en cada periodo. Hacia arriba, el calor (máxima y mínima alta);
+				hacia abajo, el frío (mínima baja).
 			{/if}
 		</PageHero>
 
@@ -269,7 +287,9 @@
 						<strong>{filaUltima.recordsMax.toLocaleString("es-ES")}</strong>
 						tienen su récord de máxima vigente fechado en {filaUltima.label} ·
 						<strong>{filaUltima.recordsMin.toLocaleString("es-ES")}</strong>
-						el de mínima
+						el de mínima alta ·
+						<strong>{filaUltima.recordsFrio.toLocaleString("es-ES")}</strong>
+						el de mínima baja
 					</p>
 				{/if}
 			{:else if estacionSel && !modoEstacion}
@@ -283,7 +303,18 @@
 					<strong>{totalMax.toLocaleString("es-ES")}</strong>
 					récords de máxima ·
 					<strong>{totalMin.toLocaleString("es-ES")}</strong>
-					récords de mínima
+					de mínima alta ·
+					<strong>{totalFrio.toLocaleString("es-ES")}</strong>
+					de mínima baja
+					{#if ratioCalorFrio != null}
+						<span class="tip-sep">·</span>
+						<span class="ratio">
+							<strong>{fmtRatio(ratioCalorFrio)}</strong>
+							de calor por cada uno de frío{#if ratioUltimo != null && data.length > 1}{" "}({fmtRatio(
+									ratioUltimo,
+								)} en {ultimoAnio.label}){/if}
+						</span>
+					{/if}
 					{#if modoEstacion}
 						<span class="tip-sep">·</span>
 						<a href="/estacion/{estacionSel}">Ver ficha completa →</a>

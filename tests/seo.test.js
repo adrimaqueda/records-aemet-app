@@ -8,6 +8,7 @@ const st = (extra) => ({
 	vigentes: {
 		absolutoMax: { fecha: "2019-06-28", valor: 40.7 },
 		absolutoMin: { fecha: "2022-07-14", valor: 26.2 },
+		absolutoFrio: { fecha: "1945-01-16", valor: -10.1 },
 	},
 	...extra,
 });
@@ -33,7 +34,9 @@ describe("stationMeta", () => {
 	});
 	it("resume los récords vigentes y el inicio de la serie en la descripción", () => {
 		const { description } = stationMeta(st());
-		expect(description).toContain("día más caluroso 40,7 °C, noche más cálida 26,2 °C.");
+		expect(description).toContain(
+			"día más caluroso 40,7 °C, noche más cálida 26,2 °C, noche más fría −10,1 °C.",
+		);
 		expect(description).toContain("Serie de AEMET desde 1920.");
 	});
 	it("no rompe con una estación sin récords ni provincia", () => {

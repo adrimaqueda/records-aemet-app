@@ -1,35 +1,51 @@
 <!--
 @component
 RecordsHeadline.svelte — fichas protagonistas de la página de detalle: el día
-más caluroso y la noche más cálida (récords absolutos vigentes), con el último
-récord de cada familia como pie. Depende de los tokens de diseño globales.
+más caluroso, la noche más cálida y la noche más fría (récords absolutos
+vigentes), con el último récord de cada familia como pie. Depende de los tokens
+de diseño globales.
 -->
 <script>
 	import { fmtDate, fmtNum, fmtTemp, tipoLabel } from "#lib/utils/format.js";
 	import { ageLongLabel, daysSince } from "#lib/utils/age.js";
 	import { colorForDays } from "#lib/utils/colors.js";
-	import { FAMILIA_SHORT, FAMILIA_TIPOS } from "#lib/data/data.js";
+	import {
+		FAMILIAS,
+		FAMILIA_DE,
+		FAMILIA_DEF,
+		FAMILIA_LARGO,
+		FAMILIA_TIPOS,
+	} from "#lib/data/data.js";
 	import { latestInFamily } from "#lib/data/records.js";
 	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 
 	let { detail } = $props();
 
-	const CARDS = [
-		{ fam: "max", label: "Día más caluroso", sub: "temperatura máxima registrada" },
-		{ fam: "min", label: "Noche más cálida", sub: "temperatura mínima más alta" },
-	];
-
 	const cards = $derived(
-		CARDS.map((c) => {
-			const ultimo = latestInFamily(detail, c.fam);
+		FAMILIAS.map((fam) => {
+			const ultimo = latestInFamily(detail, fam);
 			return {
-				...c,
-				record: detail.vigentes[FAMILIA_TIPOS[c.fam].absoluto],
+				fam,
+				label: FAMILIA_LARGO[fam],
+				sub: FAMILIA_DEF[fam],
+				record: detail.vigentes[FAMILIA_TIPOS[fam].absoluto],
 				ultimo,
-				ultimoColor: ultimo && colorForDays(c.fam === "max", daysSince(ultimo.fecha)),
+				ultimoColor: ultimo && colorForDays(fam, daysSince(ultimo.fecha)),
 			};
 		}),
 	);
+
+	// Brazos del copo de la card de frío: 3 ejes cruzados con su "V" en cada
+	// punta, centrados en 108,34 (como el sol y la luna).
+	const snowArms = Array.from({ length: 6 }, (_, k) => {
+		const a = (k * Math.PI) / 3 - Math.PI / 2;
+		const p = (r, da = 0) => [108 + r * Math.cos(a + da), 34 + r * Math.sin(a + da)];
+		const [x2, y2] = p(22);
+		const [bx, by] = p(14);
+		const [l1x, l1y] = p(19, -0.33);
+		const [l2x, l2y] = p(19, 0.33);
+		return { x2, y2, d: `M${l1x} ${l1y} L${bx} ${by} L${l2x} ${l2y}` };
+	});
 
 	// Rayos del sol de la card de día: 8 segmentos repartidos en círculo
 	// alrededor del disco solar (centro 104,32 en coordenadas del viewBox).
@@ -51,6 +67,16 @@ récord de cada familia como pie. Depende de los tokens de diseño globales.
 						{/each}
 					</g>
 					<circle class="sun-core" cx="104" cy="32" r="16" />
+				</svg>
+			{:else if c.fam === "frio"}
+				<!-- Frío: copo de nieve que gira muy despacio. -->
+				<svg class="scene scene-cold" viewBox="0 0 160 150" aria-hidden="true">
+					<g class="flake">
+						{#each snowArms as arm, i (i)}
+							<line x1="108" y1="34" x2={arm.x2} y2={arm.y2} />
+							<path d={arm.d} />
+						{/each}
+					</g>
 				</svg>
 			{:else}
 				<!-- Noche: luna creciente y estrellas titilando. -->
@@ -101,7 +127,7 @@ récord de cada familia como pie. Depende de los tokens de diseño globales.
 					<span class="dot" style:background={c.ultimoColor}></span>
 					<span class="ultimo-text">
 						<span class="ultimo-label">
-							Último récord de {FAMILIA_SHORT[c.fam].toLowerCase()}
+							Último récord {FAMILIA_DE[c.fam]}
 						</span>
 						<span class="ultimo-detail">
 							{tipoLabel(c.ultimo.tipo, c.ultimo.mes)} ·
@@ -118,12 +144,12 @@ récord de cada familia como pie. Depende de los tokens de diseño globales.
 <style>
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(2, 1fr);
+		grid-template-columns: 1fr;
 		gap: 1rem;
 	}
-	@media (max-width: 640px) {
+	@media (min-width: 760px) {
 		.cards {
-			grid-template-columns: 1fr;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 
@@ -134,7 +160,7 @@ récord de cada familia como pie. Depende de los tokens de diseño globales.
 		background: var(--surface);
 		border: 2px solid var(--accent);
 		border-radius: var(--radius);
-		padding: 1.4rem 1.5rem 1.3rem;
+		padding: 1.25rem 1.3rem 1.2rem;
 		box-shadow: var(--shadow);
 		overflow: hidden;
 		isolation: isolate;
@@ -162,7 +188,7 @@ récord de cada familia como pie. Depende de los tokens de diseño globales.
 		position: absolute;
 		top: 0;
 		right: 0;
-		width: clamp(118px, 38%, 178px);
+		width: clamp(110px, 44%, 160px);
 		height: auto;
 		z-index: 0;
 		pointer-events: none;
@@ -212,6 +238,20 @@ récord de cada familia como pie. Depende de los tokens de diseño globales.
 		animation-delay: 1.6s;
 	}
 
+	/* — Frío: copo de nieve — */
+	.scene-cold .flake line,
+	.scene-cold .flake path {
+		stroke: var(--accent);
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		fill: none;
+		opacity: 0.75;
+	}
+	.scene-cold .flake {
+		transform-origin: 108px 34px;
+		animation: sun-spin 120s linear infinite;
+	}
 	@keyframes sun-spin {
 		to {
 			transform: rotate(360deg);
@@ -228,6 +268,7 @@ récord de cada familia como pie. Depende de los tokens de diseño globales.
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.scene-day .rays,
+		.scene-cold .flake,
 		.stars circle {
 			animation: none;
 		}
@@ -267,7 +308,7 @@ récord de cada familia como pie. Depende de los tokens de diseño globales.
 		position: relative;
 	}
 	.num {
-		font-size: clamp(3rem, 11vw, 4.4rem);
+		font-size: clamp(2.7rem, 11vw, 3.4rem);
 		font-weight: 800;
 		letter-spacing: -0.045em;
 		color: var(--accent);

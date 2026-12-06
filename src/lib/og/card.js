@@ -30,23 +30,25 @@ const h = (type, props = {}, ...children) => ({
 	type,
 	props: { ...props, children: children.length <= 1 ? children[0] : children },
 });
+// Tres cifras (día más caluroso, noche más cálida y noche más fría) caben en
+// los 600 px de la columna de texto con el año debajo de cada una.
 function stat(label, valor, fecha, style = {}) {
 	return h(
 		"div",
 		{ style: { display: "flex", flexDirection: "column", ...style } },
 		h(
 			"div",
-			{ style: { fontSize: 17, letterSpacing: 1, color: "#9a9a9e", textTransform: "uppercase" } },
+			{ style: { fontSize: 15, letterSpacing: 1, color: "#9a9a9e", textTransform: "uppercase" } },
 			label,
 		),
 		h(
 			"div",
-			{ style: { display: "flex", alignItems: "baseline", marginTop: 4 } },
-			h("div", { style: { fontSize: 44, fontWeight: 700, color: "#18181A" } }, fmtTemp(valor)),
-			fecha
-				? h("div", { style: { fontSize: 19, color: "#b6b6ba", marginLeft: 10 } }, fecha.slice(0, 4))
-				: "",
+			{ style: { fontSize: 38, fontWeight: 700, color: "#18181A", marginTop: 4 } },
+			fmtTemp(valor),
 		),
+		fecha
+			? h("div", { style: { fontSize: 18, color: "#b6b6ba", marginTop: 2 } }, fecha.slice(0, 4))
+			: "",
 	);
 }
 
@@ -57,6 +59,7 @@ export function ogElement(st, basemapSrc, hl) {
 	const prov = fmtProvincia(st.provincia);
 	const max = st.vigentes?.absolutoMax;
 	const min = st.vigentes?.absolutoMin;
+	const frio = st.vigentes?.absolutoFrio;
 
 	const children = [
 		h("div", {
@@ -147,8 +150,10 @@ export function ogElement(st, basemapSrc, hl) {
 			h(
 				"div",
 				{ style: { display: "flex", flexDirection: "row", marginTop: 34 } },
-				stat("Día más caluroso", max?.valor, max?.fecha, { marginRight: 44 }),
-				stat("Noche más cálida", min?.valor, min?.fecha),
+				stat("Día más caluroso", max?.valor, max?.fecha, { marginRight: 30 }),
+				stat("Noche más cálida", min?.valor, min?.fecha, { marginRight: 30 }),
+				// Una ficha publicada antes de la familia de frío no la trae.
+				frio ? stat("Noche más fría", frio.valor, frio.fecha) : "",
 			),
 		),
 		h(

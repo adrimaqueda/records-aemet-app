@@ -13,8 +13,9 @@ Recibe los eventos en crudo y los decora (barra de posición + color por edad).
 	import { colorForDays } from "#lib/utils/colors.js";
 	import { extent } from "d3-array";
 	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
+	import { esDescendente } from "#lib/data/data.js";
 
-	/** @type {{ events: any[], fam: "max" | "min" }} */
+	/** @type {{ events: any[], fam: "max" | "min" | "frio" }} */
 	let { events, fam } = $props();
 
 	let open = $state(false);
@@ -32,8 +33,9 @@ Recibe los eventos en crudo y los decora (barra de posición + color por edad).
 		return desc.map((e) => ({
 			...e,
 			esPrimero: e.fecha === firstFecha,
-			pct: 6 + ((e.valor - lo) / range) * 94,
-			barColor: colorForDays(fam === "max", daysSince(e.fecha)),
+			// La barra mide lo extremo del récord: en frío, cuanto más bajo, más larga.
+			pct: 6 + ((esDescendente(fam) ? hi - e.valor : e.valor - lo) / range) * 94,
+			barColor: colorForDays(fam, daysSince(e.fecha)),
 		}));
 	});
 </script>

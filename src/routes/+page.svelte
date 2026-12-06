@@ -11,12 +11,15 @@
 	import {
 		fetchGeneradoEn,
 		FAMILIAS,
+		FAMILIA_DE,
+		FAMILIA_DEF,
+		FAMILIA_LARGO,
 		FAMILIA_OPCIONES,
-		FAMILIA_SHORT,
 		FAMILIA_TIPOS,
 	} from "#lib/data/data.js";
 	import { ultimoVigenteEnFamilia, vigentesEnAnio } from "#lib/data/records.js";
-	import { daysSince, relativeFromNow } from "#lib/utils/age.js";
+	import { ageLongLabel, daysSince, relativeFromNow } from "#lib/utils/age.js";
+	import { fmtTemp } from "#lib/utils/format.js";
 	import { PAGE_META } from "#lib/seo.js";
 	import { colorForDays } from "#lib/utils/colors.js";
 	import { isMobile } from "#lib/utils/viewport.svelte.js";
@@ -115,7 +118,7 @@
 				geometry: { type: "Point", coordinates: [s.lon, s.lat] },
 				properties: {
 					indicativo: s.indicativo,
-					esMax: familia === "max",
+					fam: familia,
 					esAbsoluto: !!ult?.esAbsoluto,
 					provisional: !!ult?.provisional,
 					daysSinceRecord: daysSince(ult?.fecha) ?? 100000,
@@ -141,9 +144,9 @@
 	/** Paleta de la familia activa: tiñe los puntos de la leyenda con los mismos
 	 *  colores que usa el mapa (vía colorForDays), para que coincidan. */
 	const legendColors = $derived({
-		fresh: colorForDays(familia === "max", 0),
-		year: colorForDays(familia === "max", 90),
-		old: colorForDays(familia === "max", 3000),
+		fresh: colorForDays(familia, 0),
+		year: colorForDays(familia, 90),
+		old: colorForDays(familia, 3000),
 	});
 
 	/** Total de récords batidos en los últimos 15 días para la familia. */
@@ -171,6 +174,19 @@
 			),
 	);
 	const panelTitulo = $derived(anio == null ? "Récords recientes" : `Récords vigentes de ${anio}`);
+
+	/** Sin récords en 15 días (habitual en la familia de frío, que bate muy
+	 *  pocos), el panel no desaparece: dice cuándo fue el último de la red,
+	 *  para que el mapa casi gris se lea como dato y no como fallo. */
+	const panelVacio = $derived.by(() => {
+		if (anio != null || panelItems.length > 0 || stations.length === 0) return null;
+		let ultimo = null;
+		for (const x of conVigente)
+			if (x.ult && (!ultimo || x.ult.fecha > ultimo.ult.fecha)) ultimo = x;
+		const base = `Ningún récord ${FAMILIA_DE[familia]} en los últimos 15 días.`;
+		if (!ultimo) return base;
+		return `${base} El último, en ${ultimo.s.nombre} (${fmtTemp(ultimo.ult.valor)}), ${ageLongLabel(daysSince(ultimo.ult.fecha))}.`;
+	});
 	/** Explica el badge ×N del panel: su significado depende del modo (récords
 	 *  recientes vs. filtro de año), así que el texto se decide aquí. */
 	const panelBadgeLabel = $derived(
@@ -246,7 +262,7 @@
 		const days = daysSince(ultimoVigenteEnFamilia(s, familia)?.fecha);
 		// El borde del panel coincide con el color del marcador: con filtro de
 		// año el mapa pinta todos los puntos con el color vivo de la familia.
-		const color = colorForDays(familia === "max", anio == null ? days : 0);
+		const color = colorForDays(familia, anio == null ? days : 0);
 		selected = { indicativo, color };
 		const destino = { center: [s.lon, s.lat - 0.015], zoom: 12 };
 		if (mapRef) mapRef.flyTo({ ...destino, duration: 900, essential: true });
@@ -411,6 +427,10 @@
 				label="Familia de récord"
 				full
 			/>
+			<p class="fam-def">
+				<b>{FAMILIA_LARGO[familia]}</b>
+				· {FAMILIA_DEF[familia]} de cada estación
+			</p>
 			<!-- Filtro de año: deja en el mapa solo las estaciones cuyo récord vigente
 		     (el que sigue en pie hoy) se fijó en ese año. -->
 			<div class="year-filter">
@@ -438,8 +458,8 @@
 							{stations.length.toLocaleString("es-ES")} estaciones
 						{:else}
 							<b>{visibles.length.toLocaleString("es-ES")}</b>
-							de {stations.length.toLocaleString("es-ES")} estaciones tienen su récord de
-							{FAMILIA_SHORT[familia].toLowerCase()} vigente fechado en {anio}
+							de {stations.length.toLocaleString("es-ES")} estaciones tienen su récord
+							{FAMILIA_DE[familia]} vigente fechado en {anio}
 						{/if}
 						{#if ultimaActualizacion}
 							<br />
@@ -532,6 +552,7 @@
 			onSelect={(s) => focusStation(s.indicativo)}
 			{selected}
 			badgeLabel={panelBadgeLabel}
+			vacio={panelVacio}
 		/>
 	</div>
 
@@ -645,6 +666,16 @@
 	/* Desplegada → la flecha apunta arriba (plegar); plegada → abajo (desplegar). */
 	.hud:not(.collapsed) .caret {
 		transform: rotate(180deg);
+	}
+	.fam-def {
+		margin: 0.45rem 0 0;
+		font-size: 0.76rem;
+		line-height: 1.35;
+		color: var(--muted);
+	}
+	.fam-def b {
+		color: var(--seg-accent);
+		font-weight: 600;
 	}
 	.year-filter {
 		display: flex;

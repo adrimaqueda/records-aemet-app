@@ -6,8 +6,9 @@
 
 Visualización interactiva de los récords de temperatura de las estaciones de
 AEMET, con foco en los más recientes. Cada estación se representa en un mapa
-según cuánto hace de su último récord, distinguiendo entre el **día más caluroso**
-(máxima) y la **noche más cálida** (mínima, la TMIN más alta).
+según cuánto hace de su último récord, distinguiendo tres familias: el **día más
+caluroso** (máxima), la **noche más cálida** (mínima alta, la TMIN más alta) y la
+**noche más fría** (mínima baja, la TMIN más baja).
 
 Esta web es solo el _frontend_. Los datos los produce un pipeline aparte que
 recorre el histórico diario de AEMET, calcula los récords y publica los JSON
@@ -23,9 +24,10 @@ desde el navegador.
 ## Funcionalidades
 
 - **Mapa** (`/`): marcadores cuyo tamaño, color y etiqueta dependen de la
-  antigüedad del último récord; selector Máxima/Mínima, panel de récords
-  recientes y panel de detalle por estación.
-- **Datos** (`/datos`): agregados históricos por año y por mes, y clasificaciones
+  antigüedad del último récord; selector Máxima / Mín. alta / Mín. baja (una
+  familia cada vez), panel de récords recientes y panel de detalle por estación.
+- **Datos** (`/datos`): agregados históricos por año y por mes (calor hacia
+  arriba, frío hacia abajo, con cuántos récords de calor hay por cada uno de frío), y clasificaciones
   (récords más altos, más recientes, más longevos, mayores saltos y estaciones
   que más récords baten).
 - **Estación** (`/estacion/[indicativo]`): ficha completa con récords absolutos,

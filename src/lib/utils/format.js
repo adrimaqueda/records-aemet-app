@@ -14,19 +14,25 @@ export const MESES = [
 	"diciembre",
 ];
 
-/** Número con 1 decimal en formato español: 23.5 → "23,5". */
+/** Número con 1 decimal en formato español: 23.5 → "23,5"; −10.1 → "−10,1",
+ *  con el signo menos tipográfico (U+2212) y no el guion, que en las cifras
+ *  grandes de los récords de frío se ve corto y desalineado. */
 export function fmtNum(v) {
-	return v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+	return v
+		.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+		.replace("-", "−");
 }
 
 export function fmtTemp(v) {
 	return v == null ? "—" : `${fmtNum(v)} °C`;
 }
 
-/** Subida de un récord sobre el anterior: "+0,3 °C sobre 40,4 °C". */
+/** Mejora de un récord sobre el anterior: "+0,3 °C sobre 40,4 °C" cuando sube;
+ *  "1,1 °C por debajo de −4,0 °C" cuando baja (récords de frío). */
 export function fmtSubida(valor, anterior) {
 	const d = valor - anterior;
-	return `${d >= 0 ? "+" : "−"}${fmtTemp(Math.abs(d))} sobre ${fmtTemp(anterior)}`;
+	if (d < 0) return `${fmtTemp(-d)} por debajo de ${fmtTemp(anterior)}`;
+	return `+${fmtTemp(d)} sobre ${fmtTemp(anterior)}`;
 }
 
 // Las fechas del dataset son civiles (yyyy-mm-dd); new Date() las interpreta como
@@ -81,5 +87,7 @@ export function tipoLabel(tipo, mes) {
 	if (tipo === "absoluto-min") return "Récord de noche más cálida";
 	if (tipo === "mensual-max") return `Récord de máxima de ${MESES[mes ?? 0]}`;
 	if (tipo === "mensual-min") return `Noche más cálida de ${MESES[mes ?? 0]}`;
+	if (tipo === "absoluto-frio") return "Récord de noche más fría";
+	if (tipo === "mensual-frio") return `Noche más fría de ${MESES[mes ?? 0]}`;
 	return tipo;
 }

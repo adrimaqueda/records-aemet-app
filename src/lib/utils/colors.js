@@ -5,14 +5,15 @@
 // componente a componente (H, S, L).
 
 /**
- * Color plano de cada familia (máxima / mínima). La definición de referencia son
- * los tokens CSS `--max` y `--min` de +layout.svelte, que es lo que usan los
- * componentes; estas constantes son su espejo en hex para donde no llega el CSS
- * (la tarjeta OG, que pinta satori en servidor). Si cambia un token, cambiar
- * también su constante.
+ * Color plano de cada familia (máxima / mínima alta / mínima baja). La
+ * definición de referencia son los tokens CSS `--max`, `--min` y `--frio` de
+ * +layout.svelte, que es lo que usan los componentes; estas constantes son su
+ * espejo en hex para donde no llega el CSS (la tarjeta OG, que pinta satori en
+ * servidor). Si cambia un token, cambiar también su constante.
  */
 export const COLOR_MAX = "#e83317"; // = hsl(8 82% 50%), --max
 export const COLOR_MIN = "#e1860e"; // = hsl(34 88% 47%), --min
+export const COLOR_FRIO = "#1f6ec1"; // = hsl(211 72% 44%), --frio
 
 // Las tablas STOPS_* de abajo NO son ese color plano sino la rampa de antigüedad
 // del mapa: parten de un tono algo más vivo (para que un récord de hoy salte a
@@ -40,6 +41,20 @@ export const STOPS_MIN = [
 	[10950, [0, 0, 85]],
 ];
 
+/** Récords de "noche fría" (TMIN más baja): azul → gris pálido. */
+export const STOPS_FRIO = [
+	[0, [210, 92, 50]],
+	[7, [210, 88, 52]],
+	[30, [210, 72, 58]],
+	[90, [210, 38, 68]],
+	[365, [210, 15, 76]],
+	[1825, [0, 0, 82]],
+	[10950, [0, 0, 85]],
+];
+
+/** Rampa de antigüedad de cada familia. */
+export const STOPS = { max: STOPS_MAX, min: STOPS_MIN, frio: STOPS_FRIO };
+
 /** Color [H, S, L] para `days`, interpolando linealmente entre los stops. */
 function interpolate(stops, days) {
 	const i = stops.findIndex(([d]) => d >= days);
@@ -59,11 +74,11 @@ function hslToString([h, s, l]) {
  * Color HSL del marcador en función de los días desde el último récord.
  * Devuelve exactamente el mismo color que la expresión MapLibre de StationsLayer.
  *
- * @param {boolean} esMax  true si es récord de la familia "max" (calor), false si "min".
+ * @param {"max"|"min"|"frio"} fam  familia del récord.
  * @param {number|null|undefined} days  días desde el récord, null si no hay.
  */
-export function colorForDays(esMax, days) {
-	const stops = esMax ? STOPS_MAX : STOPS_MIN;
+export function colorForDays(fam, days) {
+	const stops = STOPS[fam] ?? STOPS_MAX;
 	// Sin récord: el gris del último stop.
 	return hslToString(interpolate(stops, days ?? Infinity));
 }

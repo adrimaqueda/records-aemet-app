@@ -9,7 +9,7 @@ export const SITE_URL = "https://records-temperatura.adrimaqueda.com";
 export const SITE_NAME = "Récords de temperatura";
 
 export const DEFAULT_DESCRIPTION =
-	"Cada estación de AEMET y el último récord de calor que ha batido, en un mapa de España que se actualiza a diario.";
+	"Cada estación de AEMET y el último récord de temperatura que ha batido —de calor o de frío—, en un mapa de España que se actualiza a diario.";
 
 /** Título y descripción por ruta estática. La home y /estacion/* se sirven
  *  sin SSR, así que hooks.server.js inyecta también su <title>. */
@@ -21,7 +21,7 @@ export const PAGE_META = {
 	"/datos": {
 		title: "Récords de temperatura por año y mes · Récords de temperatura",
 		description:
-			"Cuántos récords de calor se baten cada año y cada mes en España: agregado histórico de la red de estaciones de AEMET —cada estación desde que tiene datos—, filtrable por provincia y estación.",
+			"Cuántos récords de calor y de frío se baten cada año y cada mes en España: agregado histórico de la red de estaciones de AEMET —cada estación desde que tiene datos—, filtrable por provincia y estación.",
 	},
 	"/metodologia": {
 		title: "Metodología · Récords de temperatura",
@@ -45,8 +45,10 @@ export function stationMeta(st) {
 	const partes = [];
 	const max = st.vigentes?.absolutoMax;
 	const min = st.vigentes?.absolutoMin;
+	const frio = st.vigentes?.absolutoFrio;
 	if (max?.valor != null) partes.push(`día más caluroso ${fmtTemp(max.valor)}`);
 	if (min?.valor != null) partes.push(`noche más cálida ${fmtTemp(min.valor)}`);
+	if (frio?.valor != null) partes.push(`noche más fría ${fmtTemp(frio.valor)}`);
 	const desde = st.datosDesde ? ` Serie de AEMET desde ${st.datosDesde.slice(0, 4)}.` : "";
 
 	return {

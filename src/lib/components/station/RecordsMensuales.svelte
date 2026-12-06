@@ -1,12 +1,12 @@
 <!--
 @component
-RecordsMensuales.svelte — tabla con el día más caluroso y la noche más cálida
-de cada mes. Resalta en color los que son además el récord absoluto y en
+RecordsMensuales.svelte — tabla con el día más caluroso, la noche más cálida
+y la noche más fría de cada mes. Resalta en color los que son además el récord absoluto y en
 negrita los del año en curso.
 -->
 <script>
-	import { fmtTemp, fmtDate, MESES } from "#lib/utils/format.js";
-	import { FAMILIAS, FAMILIA_TIPOS } from "#lib/data/data.js";
+	import { fmtTemp, fmtDateShort, MESES } from "#lib/utils/format.js";
+	import { FAMILIAS, FAMILIA_LARGO, FAMILIA_TIPOS } from "#lib/data/data.js";
 	import { hoy } from "#lib/utils/age.js";
 	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 
@@ -22,11 +22,12 @@ negrita los del año en curso.
 <section>
 	<div class="section-head">
 		<h2>Récords mensuales</h2>
-		<p class="caption">El día más caluroso y la noche más cálida de cada mes.</p>
+		<p class="caption">El día más caluroso, la noche más cálida y la noche más fría de cada mes.</p>
 		<p class="caption keys">
 			<span class="key">
-				<span class="dot dot-max"></span>
-				<span class="dot dot-min"></span>
+				{#each FAMILIAS as fam (fam)}
+					<span class="dot" style:background="var(--{fam})"></span>
+				{/each}
 				récord absoluto.
 			</span>
 			<span class="key">
@@ -40,14 +41,18 @@ negrita los del año en curso.
 		<thead>
 			<tr>
 				<th class="mes-col">Mes</th>
-				<th>Día más caluroso</th>
-				<th>Noche más cálida</th>
+				{#each FAMILIAS as fam (fam)}
+					<th>{FAMILIA_LARGO[fam]}</th>
+				{/each}
 			</tr>
 		</thead>
 		<tbody>
 			{#each detail.mensuales as m (m.mes)}
 				<tr>
-					<th scope="row" class="mes">{MESES[m.mes]}</th>
+					<th scope="row" class="mes">
+						<span class="mes-largo">{MESES[m.mes]}</span>
+						<span class="mes-corto" aria-hidden="true">{MESES[m.mes].slice(0, 3)}</span>
+					</th>
 					{#each FAMILIAS as fam (fam)}
 						{@const r = m[fam]}
 						<td
@@ -58,7 +63,7 @@ negrita los del año en curso.
 							{#if r}
 								<span class="t">{fmtTemp(r.valor)}</span>
 								<span class="d">
-									{fmtDate(r.fecha)}{#if r.provisional}<ProvisionalTag />{/if}
+									{fmtDateShort(r.fecha)}{#if r.provisional}<ProvisionalTag />{/if}
 								</span>
 							{:else}
 								<span class="t empty">—</span>
@@ -105,14 +110,13 @@ negrita los del año en curso.
 		width: 8px;
 		height: 8px;
 		border-radius: 50%;
-		margin-inline: 5px;
-	}
-	.dot-max {
-		background: var(--max);
-	}
-	.dot-min {
-		background: var(--min);
 		margin-left: 1px;
+	}
+	.dot:first-child {
+		margin-left: 5px;
+	}
+	.dot:last-of-type {
+		margin-right: 5px;
 	}
 
 	table {
@@ -131,7 +135,7 @@ negrita los del año en curso.
 		border-bottom: 1px solid var(--line-strong);
 	}
 	thead .mes-col {
-		width: 22%;
+		width: 16%;
 	}
 	tbody tr {
 		transition: background 0.12s ease;
@@ -202,13 +206,38 @@ negrita los del año en curso.
 		background: var(--fam);
 	}
 
+	.mes-corto {
+		display: none;
+	}
+	/* Con tres familias, en móvil el mes se abrevia y las cabeceras encogen
+	   para que las cuatro columnas quepan sin scroll. */
 	@media (max-width: 520px) {
 		.t {
-			font-size: 0.9rem;
+			font-size: 0.86rem;
+		}
+		.d {
+			font-size: 0.7rem;
+		}
+		thead th {
+			font-size: 0.62rem;
+			letter-spacing: 0.04em;
 		}
 		td,
 		tbody th {
-			padding: 0.6rem 0.35rem;
+			padding: 0.55rem 0.25rem;
+		}
+		/* Oculto a la vista pero no al lector de pantalla (la abreviatura es
+		   aria-hidden). */
+		.mes-largo {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+		}
+		.mes-corto {
+			display: inline;
 		}
 	}
 </style>

@@ -49,6 +49,9 @@ describe("temperaturas y fechas", () => {
 	it("describe la subida sobre el récord anterior", () => {
 		expect(fmtSubida(40.7, 40.4)).toBe("+0,3 °C sobre 40,4 °C");
 	});
+	it("describe la bajada de un récord de frío", () => {
+		expect(fmtSubida(-5.1, -4)).toBe("1,1 °C por debajo de −4,0 °C");
+	});
 	it("no desplaza el día: las fechas civiles se leen en UTC", () => {
 		expect(fmtDate("2026-06-18")).toBe("18 de junio de 2026");
 		expect(fmtDate("2026-01-01")).toBe("1 de enero de 2026");
@@ -57,5 +60,7 @@ describe("temperaturas y fechas", () => {
 	it("etiqueta cada tipo de récord", () => {
 		expect(tipoLabel("absoluto-max")).toBe("Récord absoluto de máxima");
 		expect(tipoLabel("mensual-min", 8)).toBe("Noche más cálida de agosto");
+		expect(tipoLabel("absoluto-frio")).toBe("Récord de noche más fría");
+		expect(tipoLabel("mensual-frio", 1)).toBe("Noche más fría de enero");
 	});
 });

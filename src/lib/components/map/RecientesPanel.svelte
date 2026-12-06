@@ -16,6 +16,7 @@ Props:
   selected:   estación abierta en el panel de detalle (en móvil pliega el listado).
   badgeLabel: (n) => string — texto que explica el badge ×N (el significado de
               n cambia según el modo del panel).
+  vacio:      texto a mostrar cuando no hay filas (null = el panel se oculta).
 -->
 <script>
 	import { slide } from "svelte/transition";
@@ -24,7 +25,7 @@ Props:
 	import { prefetchStationDetail } from "#lib/data/data.js";
 	import ProvisionalTag from "#lib/components/ui/ProvisionalTag.svelte";
 
-	let { items, titulo, onSelect, selected, badgeLabel } = $props();
+	let { items, titulo, onSelect, selected, badgeLabel, vacio = null } = $props();
 
 	const PAGE_SIZE = 10;
 	// Al cambiar el listado (p. ej., al cambiar de familia) vuelve al inicio.
@@ -44,7 +45,7 @@ Props:
 	});
 </script>
 
-{#if items.length > 0}
+{#if items.length > 0 || vacio}
 	<aside class="recientes">
 		<h2>
 			<button
@@ -63,7 +64,10 @@ Props:
 
 		{#if visible}
 			<div class="body" transition:slide={{ duration: 200 }}>
-				<ol>
+				{#if items.length === 0}
+					<p class="vacio">{vacio}</p>
+				{/if}
+				<ol hidden={items.length === 0}>
 					{#each items.slice(offset, offset + PAGE_SIZE) as { s, ult, n } (s.indicativo)}
 						<li>
 							<!-- Precarga el detalle al apuntar a la fila: el panel abre sin
@@ -260,6 +264,13 @@ Props:
 		font-variant-numeric: tabular-nums;
 	}
 
+	.vacio {
+		margin: 0;
+		padding: 0.6rem 0.9rem 0.75rem;
+		font-size: 0.78rem;
+		line-height: 1.4;
+		color: var(--muted);
+	}
 	.pager {
 		display: grid;
 		grid-template-columns: auto 1fr auto;

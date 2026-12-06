@@ -3,13 +3,14 @@
 RecordsChart.svelte — gráfica divergente de récords por periodo para /datos.
 
 Recibe las filas ya decoradas (`data`) y las pinta como barras divergentes:
-máxima hacia arriba, mínima hacia abajo, compartiendo escala. Cuando no caben
+calor hacia arriba (máxima y mínima alta, apiladas) y frío hacia abajo (mínima
+baja), compartiendo escala. Cuando no caben
 todas las barras al ancho mínimo (`minBand`, mayor en escritorio), el área de
 barras se desplaza horizontalmente y aparece un minimapa navegable que resalta
 el tramo visible. El eje Y vive en una canaleta fija (AX) que no se desplaza.
 
 Props:
-  · data          — filas `{ label, labelLong, recordsMax, recordsMin, ... }`.
+  · data          — filas `{ label, labelLong, recordsMax, recordsMin, recordsFrio, ... }`.
   · vista         — 'anual' | 'mensual' | 'vigentes'. En mensual se etiquetan los
                     12 meses; en vigentes la unidad de las barras no son récords
                     batidos sino ESTACIONES cuyo récord actual es de ese año.
@@ -46,11 +47,12 @@ Props:
 	// visible cubre más años que la de móvil.
 	const minBand = $derived(isMobile.current ? 8 : 16);
 
-	/** Máximo de la escala Y, compartida entre máxima y mínima → comparación justa. */
+	/** Máximo de la escala Y, compartida entre calor (máxima + mínima alta,
+	 *  apiladas) y frío → comparación justa. */
 	const maxRecords = (data) =>
 		Math.max(
 			1,
-			max(data, (d) => Math.max(d.recordsMax, d.recordsMin)),
+			max(data, (d) => Math.max(d.recordsMax + d.recordsMin, d.recordsFrio ?? 0)),
 		);
 
 	// Coordenadas locales del área de barras: x arranca en 0 (la canaleta del
@@ -67,7 +69,7 @@ Props:
 			.range([0, w])
 			.paddingInner(data.length > 30 ? 0.08 : 0.18);
 		// Y (magnitud): 0 en el centro, maxRec en cada extremo. La misma escala
-		// sirve para máxima (hacia arriba) y mínima (hacia abajo).
+		// sirve para el calor (hacia arriba) y el frío (hacia abajo).
 		const yMag = scaleLinear()
 			.domain([0, maxRec])
 			.range([0, h / 2]);
@@ -141,7 +143,7 @@ Props:
 		return Math.max(1, Math.ceil(48 / (geom.w / data.length)));
 	});
 	// Marcas del eje en valores redondos dentro de [0, maxRec], simétricas
-	// arriba (máxima) y abajo (mínima) del cero. Filtramos a enteros porque son
+	// arriba (calor) y abajo (frío) del cero. Filtramos a enteros porque son
 	// recuentos (sin decimales).
 	const yTicks = $derived(
 		!geom
@@ -262,13 +264,29 @@ Props:
 			<span class="tip-sep">·</span>
 			{@render famDetail("Máx", "tip-max", d.recordsMax, d.estacionesBatieronMax, d.pctMax, d)}
 			<span class="tip-sep">·</span>
-			{@render famDetail("Mín", "tip-min", d.recordsMin, d.estacionesBatieronMin, d.pctMin, d)}
+			{@render famDetail(
+				"Mín. alta",
+				"tip-min",
+				d.recordsMin,
+				d.estacionesBatieronMin,
+				d.pctMin,
+				d,
+			)}
+			<span class="tip-sep">·</span>
+			{@render famDetail(
+				"Mín. baja",
+				"tip-frio",
+				d.recordsFrio ?? 0,
+				d.estacionesBatieronFrio,
+				d.pctFrio ?? 0,
+				d,
+			)}
 		</p>
 	{/if}
 </div>
 
-<!-- Una sola gráfica divergente: máxima hacia arriba, mínima hacia abajo,
-     compartiendo escala para comparar al vuelo. -->
+<!-- Una sola gráfica divergente: calor hacia arriba (máxima y mínima alta
+     apiladas), frío hacia abajo, compartiendo escala para comparar al vuelo. -->
 <section class="chart">
 	<div class="chart-head">
 		<h3>{titulo}</h3>
@@ -279,7 +297,11 @@ Props:
 			</span>
 			<span class="lg">
 				<span class="sw" style:background="var(--min)"></span>
-				Mínima
+				Mín. alta
+			</span>
+			<span class="lg">
+				<span class="sw" style:background="var(--frio)"></span>
+				Mín. baja
 			</span>
 		</div>
 	</div>
@@ -308,7 +330,7 @@ Props:
 			aria-valuemax={Math.max(0, data.length - 1)}
 			aria-valuenow={activeIdx}
 			aria-valuetext={activa
-				? `${activa.labelLong}: ${activa.recordsMax} de máxima, ${activa.recordsMin} de mínima`
+				? `${activa.labelLong}: ${activa.recordsMax} de máxima, ${activa.recordsMin} de mínima alta, ${activa.recordsFrio ?? 0} de mínima baja`
 				: undefined}
 		>
 			<svg
@@ -317,7 +339,7 @@ Props:
 				viewBox="0 0 {contentPlotW} {HEIGHT}"
 				preserveAspectRatio="none"
 				role="img"
-				aria-label="{titulo}: máxima hacia arriba, mínima hacia abajo"
+				aria-label="{titulo}: calor (máxima y mínima alta) hacia arriba, frío (mínima baja) hacia abajo"
 			>
 				{#if geom}
 					<!-- Rejilla: ticks simétricos arriba/abajo; línea cero al centro. -->
@@ -329,6 +351,7 @@ Props:
 						{@const x = geom.x(d.label)}
 						{@const hMax = barHeight(geom, d.recordsMax, esVigentes)}
 						{@const hMin = barHeight(geom, d.recordsMin, esVigentes)}
+						{@const hFrio = barHeight(geom, d.recordsFrio ?? 0, esVigentes)}
 						<!-- Ratón: detalle al pasar. Toque o clic: fija la barra (en
 						     táctil no hay «pasar por encima»). El teclado va por el
 						     contenedor, así que el clic no necesita equivalente aquí. -->
@@ -351,10 +374,18 @@ Props:
 							<rect
 								class="bar"
 								{x}
-								y={geom.cy}
+								y={geom.cy - hMax - hMin}
 								width={geom.barW}
 								height={hMin}
 								style:fill="var(--min)"
+							/>
+							<rect
+								class="bar"
+								{x}
+								y={geom.cy}
+								width={geom.barW}
+								height={hFrio}
+								style:fill="var(--frio)"
 							/>
 						</g>
 					{/each}
@@ -417,6 +448,7 @@ Props:
 					{@const mx = miniG.x(d.label)}
 					{@const mhMax = barHeight(miniG, d.recordsMax, esVigentes)}
 					{@const mhMin = barHeight(miniG, d.recordsMin, esVigentes)}
+					{@const mhFrio = barHeight(miniG, d.recordsFrio ?? 0, esVigentes)}
 					<rect
 						x={mx}
 						y={miniG.cy - mhMax}
@@ -427,10 +459,18 @@ Props:
 					/>
 					<rect
 						x={mx}
-						y={miniG.cy}
+						y={miniG.cy - mhMax - mhMin}
 						width={miniG.barW}
 						height={mhMin}
 						style:fill="var(--min)"
+						opacity="0.5"
+					/>
+					<rect
+						x={mx}
+						y={miniG.cy}
+						width={miniG.barW}
+						height={mhFrio}
+						style:fill="var(--frio)"
 						opacity="0.5"
 					/>
 				{/each}
@@ -446,7 +486,8 @@ Props:
 </section>
 
 <p class="legend small muted">
-	Máxima y mínima comparten escala (máxima hacia arriba, mínima hacia abajo) para comparar al vuelo.
+	Calor y frío comparten escala para compararlos al vuelo: hacia arriba, los récords de máxima y de
+	mínima alta, apilados; hacia abajo, los de mínima baja.
 	{#if esVigentes}
 		Cada barra es el número de estaciones cuyo récord <strong>aún en pie</strong>
 		se fijó ese año: no son los récords batidos entonces, sino los que han sobrevivido hasta hoy. Cada
@@ -487,6 +528,10 @@ Props:
 	}
 	.tip-min {
 		color: color-mix(in srgb, var(--min) 80%, black);
+		font-weight: 600;
+	}
+	.tip-frio {
+		color: var(--frio);
 		font-weight: 600;
 	}
 

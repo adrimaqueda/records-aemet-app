@@ -1,12 +1,12 @@
 # Récords de temperatura en España
 
-> Mapa interactivo con el último récord de calor batido por cada estación meteorológica de AEMET en España. Los datos se recalculan dos veces al día sobre la serie diaria completa de cada estación (desde que tiene datos disponibles) y distinguen cuatro categorías de récord: día más caluroso (TMAX absoluta), noche más cálida (TMIN más alta), y sus variantes mensuales.
+> Mapa interactivo con el último récord de temperatura batido por cada estación meteorológica de AEMET en España. Los datos se recalculan dos veces al día sobre la serie diaria completa de cada estación (desde que tiene datos disponibles) y distinguen tres familias de récord: día más caluroso (TMAX más alta), noche más cálida (TMIN más alta) y noche más fría (TMIN más baja), cada una con su variante mensual.
 
 Proyecto de [Adrián Maqueda](https://adrimaqueda.com). Los datos procesados son abiertos y están publicados como dataset en Hugging Face; los datos brutos son de AEMET (OpenData y el dataset datania/aemet).
 
 ## Páginas
 
-- [Mapa](https://records-temperatura.adrimaqueda.com/): cada estación de AEMET con su último récord de calor; el tamaño y color del punto indican cuánto hace del récord.
+- [Mapa](https://records-temperatura.adrimaqueda.com/): cada estación de AEMET con su último récord de la familia elegida (máxima, mínima alta o mínima baja); el tamaño y color del punto indican cuánto hace del récord.
 - [Datos](https://records-temperatura.adrimaqueda.com/datos): agregado histórico de récords batidos por año y mes, filtrable por provincia y estación.
 - [Metodología](https://records-temperatura.adrimaqueda.com/metodologia): fuente de datos, definición exacta de récord, tratamiento de récords provisionales y licencia.
 - Ficha de estación: `https://records-temperatura.adrimaqueda.com/estacion/{indicativo}` (indicativo AEMET, p. ej. `3195` para Madrid, Retiro), con sus récords vigentes, los mensuales y la evolución histórica.
@@ -19,6 +19,7 @@ Proyecto de [Adrián Maqueda](https://adrimaqueda.com). Los datos procesados son
 
 ## Notas
 
-- "Récord de mínima" significa la TMIN más alta (noche más cálida), no la más baja: las noches que no se enfrían son un indicador climático clave.
+- Hay tres familias de récord: máxima (TMAX más alta, el día más caluroso), mínima alta (TMIN más alta, la noche más cálida) y mínima baja (TMIN más baja, la noche más fría). Cada una tiene récord absoluto y mensual.
+- En los datos, los tipos son `absoluto-max`/`mensual-max`, `absoluto-min`/`mensual-min` (mínima alta) y `absoluto-frio`/`mensual-frio` (mínima baja).
 - Los récords de los últimos 3-5 días pueden ser provisionales (estimados con la observación horaria) hasta que AEMET publica el dato definitivo.
 - Un récord solo cuenta como batido cuando la estación lleva al menos un año midiendo.

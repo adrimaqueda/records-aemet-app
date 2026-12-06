@@ -1,5 +1,6 @@
 <script>
 	import { latestInFamily } from "#lib/data/records.js";
+	import { FAMILIAS } from "#lib/data/data.js";
 	import { stationMeta } from "#lib/seo.js";
 	import { colorForDays } from "#lib/utils/colors.js";
 	import { daysSince } from "#lib/utils/age.js";
@@ -20,10 +21,12 @@
 	 *  familia): es el que pinta el anillo del minimapa, igual que el marcador
 	 *  de esa estación en el mapa grande. */
 	function ringColor(detail) {
-		const max = latestInFamily(detail, "max");
-		const min = latestInFamily(detail, "min");
-		const best = !max ? min : !min ? max : max.fecha >= min.fecha ? max : min;
-		return best ? colorForDays(best === max, daysSince(best.fecha)) : null;
+		let best = null;
+		for (const fam of FAMILIAS) {
+			const u = latestInFamily(detail, fam);
+			if (u && (!best || u.fecha > best.u.fecha)) best = { fam, u };
+		}
+		return best ? colorForDays(best.fam, daysSince(best.u.fecha)) : null;
 	}
 </script>
 

@@ -4,7 +4,7 @@
 import { FAMILIAS, FAMILIA_TIPOS } from "./data.js";
 
 /**
- * Devuelve el último récord BATIDO de una familia ("max" o "min"), absoluto o
+ * Devuelve el último récord BATIDO de una familia ("max", "min" o "frio"), absoluto o
  * mensual: el evento más reciente de `eventos` que superó una marca anterior.
  * Empata a favor del absoluto (cuando un mismo día bate ambos).
  *
@@ -16,7 +16,7 @@ import { FAMILIAS, FAMILIA_TIPOS } from "./data.js";
  * récords batidos salía en gris en el mapa pero con «último récord» en su panel.
  *
  * @param {any} d  detalle de estación (stations/<indicativo>.json).
- * @param {"max"|"min"} fam  familia de récord.
+ * @param {"max"|"min"|"frio"} fam  familia de récord.
  */
 export function latestInFamily(d, fam) {
 	let best = null;
@@ -38,7 +38,8 @@ export function latestInFamily(d, fam) {
 // "Vigentes" de /datos).
 //
 // `stations.json` trae, por estación, `ultimoPorTipo`: el último récord batido
-// de cada tipo (absolutoMax, mensualMax, absolutoMin, mensualMin), que es además
+// de cada tipo (absolutoMax, mensualMax, absolutoMin, mensualMin, absolutoFrio,
+// mensualFrio), que es además
 // el vigente salvo que la marca siga siendo la inicial de la estación (las del
 // primer año no cuentan como batidas y ahí el campo llega a null). No trae los
 // 12 mensuales vigentes —eso vive en stations/<indicativo>.json, un fetch por
@@ -56,7 +57,7 @@ const anioDe = (fecha) => +fecha.slice(0, 4);
  * catálogo ligero en vez del detalle completo.
  *
  * @param {any} s  fila de stations.json.
- * @param {"max"|"min"} fam
+ * @param {"max"|"min"|"frio"} fam
  * @returns {{fecha: string, valor: number, provisional?: boolean, esAbsoluto: boolean} | null}
  */
 export function ultimoVigenteEnFamilia(s, fam) {
@@ -88,7 +89,7 @@ export function vigentesEnAnio(s, fam, anio) {
 
 /**
  * Filas para la gráfica de /datos: por año, cuántas estaciones tienen ahí su
- * récord vigente más reciente de máxima y de mínima. Rellena todos los años del
+ * récord vigente más reciente de cada familia. Rellena todos los años del
  * rango (incluidos los que quedan a cero) para que el eje no tenga saltos.
  *
  * @param {any[]} stations  estaciones del ámbito (red completa o provincia).
@@ -101,7 +102,7 @@ export function vigentesPorAnio(stations, anioMax = null) {
 		for (const fam of FAMILIAS) {
 			const y = anioDeVigente(s, fam);
 			if (y == null) continue;
-			if (!porAnio.has(y)) porAnio.set(y, { max: 0, min: 0 });
+			if (!porAnio.has(y)) porAnio.set(y, { max: 0, min: 0, frio: 0 });
 			porAnio.get(y)[fam]++;
 		}
 	}
@@ -114,15 +115,17 @@ export function vigentesPorAnio(stations, anioMax = null) {
 	const total = stations.length;
 	const out = [];
 	for (let y = y0; y <= y1; y++) {
-		const c = porAnio.get(y) ?? { max: 0, min: 0 };
+		const c = porAnio.get(y) ?? { max: 0, min: 0, frio: 0 };
 		out.push({
 			label: String(y),
 			labelLong: `Año ${y}`,
 			recordsMax: c.max,
 			recordsMin: c.min,
+			recordsFrio: c.frio,
 			estacionesConDatos: total,
 			pctMax: (c.max / total) * 100,
 			pctMin: (c.min / total) * 100,
+			pctFrio: (c.frio / total) * 100,
 		});
 	}
 	return out;

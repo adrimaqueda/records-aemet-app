@@ -5,7 +5,7 @@ StationPanel.svelte — panel de detalle de la estación elegida en el mapa: el
 absoluto vigente como contexto. El borde toma el color del marcador.
 -->
 <script>
-	import { fetchStationDetail, FAMILIA_SHORT, FAMILIA_TIPOS } from "#lib/data/data.js";
+	import { fetchStationDetail, FAMILIA_DE, FAMILIA_TIPOS } from "#lib/data/data.js";
 	import { fmtDate, fmtNum, fmtTemp, tipoLabel } from "#lib/utils/format.js";
 	import { ageLongLabel, daysSince } from "#lib/utils/age.js";
 	import { latestInFamily } from "#lib/data/records.js";
@@ -41,7 +41,7 @@ absoluto vigente como contexto. El borde toma el color del marcador.
 			<div class="record">
 				<p class="kicker">
 					<span class="dot" style:background={color}></span>
-					Último récord de {FAMILIA_SHORT[familia].toLowerCase()}
+					Último récord {FAMILIA_DE[familia]}
 				</p>
 
 				{#if ultimo}

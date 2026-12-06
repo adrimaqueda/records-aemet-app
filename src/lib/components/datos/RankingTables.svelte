@@ -4,7 +4,8 @@ RankingTables.svelte — clasificaciones de récords para la página /datos.
 
 Lee `rankings.json` (precalculado por el pipeline: `extremos-rankings`) y pinta
 varias tablas:
-  · Top 10 estaciones por récord más alto (absoluto o de un mes concreto), máx/mín.
+  · Top 10 estaciones por récord más extremo (absoluto o de un mes concreto), por
+    familia: el más alto en máxima y mínima alta, el más bajo en mínima baja.
   · Récords batidos más recientes en toda la red.
   · Récords vigentes más longevos (los que llevan más sin superarse).
   · Mayores saltos sobre el récord anterior.
@@ -14,7 +15,13 @@ Es autocontenido: si `rankings.json` aún no está publicado (404), se oculta
 silenciosamente para no romper la página.
 -->
 <script>
-	import { fetchRankings, FAMILIA_OPCIONES } from "#lib/data/data.js";
+	import {
+		esDescendente,
+		familiaDeTipo,
+		fetchRankings,
+		FAMILIA_DE,
+		FAMILIA_OPCIONES,
+	} from "#lib/data/data.js";
 	import { fmtDateShort, fmtProvincia, fmtTemp, MESES } from "#lib/utils/format.js";
 	import { daysSince, ageLongLabel } from "#lib/utils/age.js";
 	import Segmented from "#lib/components/ui/Segmented.svelte";
@@ -33,22 +40,42 @@ silenciosamente para no romper la página.
 	});
 
 	// --- controles ------------------------------------------------------
-	let topFam = $state("max"); // 'max' | 'min'
+	let topFam = $state("max"); // 'max' | 'min' | 'frio'
 	let topMes = $state(0); // 0 = récord absoluto · 1..12 = mes
 	let longFam = $state("max");
+	let saltoFam = $state("max");
 	let actPeriodo = $state("esteAnio"); // 'esteAnio' | 'ultimos12m'
 
 	const anyo = (fecha) => fecha.slice(0, 4);
 	/** Familia (para color de la cifra) a partir del tipo: "absoluto-max" → "max". */
-	const famOf = (tipo) => tipo.split("-")[1];
+	const famOf = familiaDeTipo;
+	/** Lo que lleva cada familia en el top absoluto. */
+	const TOP_ABS_SUB = {
+		max: "Días más calurosos jamás registrados.",
+		min: "Noches más cálidas jamás registradas.",
+		frio: "Noches más frías jamás registradas.",
+	};
 	/** ¿El récord batido es absoluto (vs. mensual)? Marca el fondo de la cifra. */
 	const esAbs = (tipo) => tipo.startsWith("absoluto");
 
 	// --- derivaciones ---------------------------------------------------
+	// `?? []`: un rankings.json anterior a la familia de frío no la trae.
 	const topRows = $derived(
-		!rk ? [] : topMes === 0 ? rk.topAbs[topFam] : (rk.topMes[topFam][String(topMes)] ?? []),
+		!rk
+			? []
+			: topMes === 0
+				? (rk.topAbs[topFam] ?? [])
+				: (rk.topMes[topFam]?.[String(topMes)] ?? []),
 	);
-	const longRows = $derived(rk ? rk.longevos[longFam] : []);
+	const longRows = $derived(rk ? (rk.longevos[longFam] ?? []) : []);
+	// Un rankings.json anterior trae `mayorSalto` como lista única de todas las
+	// familias; el actual, como `{max,min,frio}`.
+	const saltoRows = $derived.by(() => {
+		const ms = rk?.mayorSalto;
+		if (!ms) return [];
+		if (Array.isArray(ms)) return ms.filter((r) => famOf(r.tipo) === saltoFam);
+		return ms[saltoFam] ?? [];
+	});
 	const actRows = $derived(rk ? rk.masActivas[actPeriodo] : []);
 </script>
 
@@ -58,7 +85,7 @@ silenciosamente para no romper la página.
 			<h2>Clasificaciones</h2>
 			<p class="muted">
 				Récords destacados de la red. Las clasificaciones usan el dato definitivo; «máxima» es el
-				día más caluroso y «mínima» la noche más cálida (la temperatura mínima más alta).
+				día más caluroso, «mínima alta» la noche más cálida y «mínima baja» la noche más fría.
 			</p>
 		</header>
 
@@ -81,7 +108,11 @@ silenciosamente para no romper la página.
 		<!-- 1 · TOP estaciones por récord más alto -->
 		<article class="card">
 			<div class="card-head">
-				<h3>Estaciones con el récord más alto</h3>
+				<h3>
+					{esDescendente(topFam)
+						? "Estaciones con el récord más bajo"
+						: "Estaciones con el récord más alto"}
+				</h3>
 				<div class="ctrls">
 					<Segmented options={FAMILIA_OPCIONES} bind:value={topFam} label="Familia" small />
 					<select bind:value={topMes} aria-label="Periodo">
@@ -94,10 +125,8 @@ silenciosamente para no romper la página.
 			</div>
 			<p class="card-sub muted">
 				{topMes === 0
-					? topFam === "max"
-						? "Días más calurosos jamás registrados."
-						: "Noches más cálidas jamás registradas."
-					: `Récord ${topFam === "max" ? "de máxima" : "de mínima"} de ${MESES[topMes]} (cualquier año).`}
+					? TOP_ABS_SUB[topFam]
+					: `Récord ${FAMILIA_DE[topFam]} de ${MESES[topMes]} (cualquier año).`}
 			</p>
 			{@render leyendaFondo()}
 			<div class="table-wrap">
@@ -214,8 +243,15 @@ silenciosamente para no romper la página.
 			<article class="card">
 				<div class="card-head">
 					<h3>Mayores saltos</h3>
+					<div class="ctrls">
+						<Segmented options={FAMILIA_OPCIONES} bind:value={saltoFam} label="Familia" small />
+					</div>
 				</div>
-				<p class="card-sub muted">Récords absolutos que pulverizaron el anterior por más grados.</p>
+				<p class="card-sub muted">
+					Récords absolutos que pulverizaron el anterior por más grados{esDescendente(saltoFam)
+						? " (hacia abajo)"
+						: ""}.
+				</p>
 				<div class="table-wrap">
 					<table>
 						<thead>
@@ -227,12 +263,14 @@ silenciosamente para no romper la página.
 							</tr>
 						</thead>
 						<tbody>
-							{#each rk.mayorSalto as r, i (r.ind + "-" + r.fecha + "-" + i)}
-								<tr>
+							{#each saltoRows as r, i (r.ind + "-" + r.fecha)}
+								<tr animate:flip={{ duration: 300 }} in:fly={{ duration: 300, y: 300 }}>
 									<td class="num">{i + 1}</td>
 									{@render estacion(r)}
 									<td class="r">
-										<span class="fig {famOf(r.tipo)} abs">+{fmtTemp(r.salto)}</span>
+										<span class="fig {saltoFam} abs">
+											{esDescendente(saltoFam) ? "−" : "+"}{fmtTemp(r.salto)}
+										</span>
 									</td>
 									<td class="r hide-sm fecha">
 										{fmtTemp(r.valorAnterior)} → {fmtTemp(r.valor)}
@@ -412,7 +450,8 @@ silenciosamente para no romper la página.
 		color: var(--faint);
 		font-weight: 400;
 	}
-	/* La cifra es el elemento focal: el color indica la familia (máxima/mínima)
+	/* La cifra es el elemento focal: el color indica la familia (máxima, mínima
+	   alta o mínima baja)
 	   y el fondo distingue récord absoluto (con fondo) de mensual (sin fondo). */
 	.fig {
 		font-weight: 700;
@@ -425,6 +464,9 @@ silenciosamente para no romper la página.
 	.fig.min {
 		color: color-mix(in srgb, var(--min) 82%, black);
 	}
+	.fig.frio {
+		color: var(--frio);
+	}
 	.fig.abs {
 		padding: 0.06rem 0.4rem;
 		border-radius: 6px;
@@ -434,6 +476,9 @@ silenciosamente para no romper la página.
 	}
 	.fig.abs.min {
 		background: color-mix(in srgb, var(--min) 16%, transparent);
+	}
+	.fig.abs.frio {
+		background: color-mix(in srgb, var(--frio) 12%, transparent);
 	}
 	.val-n {
 		font-weight: 700;

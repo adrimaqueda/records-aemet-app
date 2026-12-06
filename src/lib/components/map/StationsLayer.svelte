@@ -23,7 +23,7 @@ Props: `data` (GeoJSON), `selected` (indicativo abierto o null), `onClick`.
 Propiedades esperadas en cada feature:
   - indicativo (string)      → se devuelve en `onClick`
   - daysSinceRecord (number, grande si no hay)
-  - esMax (boolean)          → hue rojo (max) vs naranja (min)
+  - fam (string)             → familia: rojo (max), naranja (min), azul (frio)
   - esAbsoluto (boolean)     → anillo destacado
   - provisional (boolean)    → récord reconstruido del horario, aún sin dato
                                definitivo: borde blanco y número con "~".
@@ -35,7 +35,8 @@ Propiedades esperadas en cada feature:
 -->
 <script>
 	import { getContext, onDestroy } from "svelte";
-	import { buildMapboxColorExpr, colorForDays, STOPS_MAX, STOPS_MIN } from "#lib/utils/colors.js";
+	import { buildMapboxColorExpr, colorForDays, STOPS } from "#lib/utils/colors.js";
+	import { FAMILIAS } from "#lib/data/data.js";
 
 	/** @type {{ data: any, selected?: string | null, onClick: (indicativo: string) => void }} */
 	let { data, selected = null, onClick } = $props();
@@ -56,10 +57,10 @@ Propiedades esperadas en cada feature:
 	// están compartidas con colors.js para que el JS (border del panel) pueda
 	// reproducir exactamente el mismo color.
 	const colorPorEdad = [
-		"case",
-		["get", "esMax"],
-		buildMapboxColorExpr(STOPS_MAX),
-		buildMapboxColorExpr(STOPS_MIN),
+		"match",
+		["get", "fam"],
+		...FAMILIAS.slice(1).flatMap((f) => [f, buildMapboxColorExpr(STOPS[f])]),
+		buildMapboxColorExpr(STOPS.max),
 	];
 
 	// ── Modo uniforme (filtro por año) ────────────────────────────────────
@@ -71,15 +72,14 @@ Propiedades esperadas en cada feature:
 	// decide por feature (`uniforme`), no por capa, para que baste con
 	// actualizar la fuente GeoJSON.
 	const esUniforme = ["==", ["get", "uniforme"], true];
-	const COLOR_UNIFORME_MAX = colorForDays(true, 0);
-	const COLOR_UNIFORME_MIN = colorForDays(false, 0);
-
-	const circleColor = [
-		"case",
-		esUniforme,
-		["case", ["get", "esMax"], COLOR_UNIFORME_MAX, COLOR_UNIFORME_MIN],
-		colorPorEdad,
+	const colorUniforme = [
+		"match",
+		["get", "fam"],
+		...FAMILIAS.slice(1).flatMap((f) => [f, colorForDays(f, 0)]),
+		colorForDays("max", 0),
 	];
+
+	const circleColor = ["case", esUniforme, colorUniforme, colorPorEdad];
 
 	// ── Radios ────────────────────────────────────────────────────────────
 	// TODOS los círculos parten de una única tabla base (la del círculo
