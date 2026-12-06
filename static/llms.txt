@@ -8,12 +8,12 @@ Proyecto de [Adrián Maqueda](https://adrimaqueda.com). Los datos procesados son
 
 - [Mapa](https://records-temperatura.adrimaqueda.com/): cada estación de AEMET con su último récord de la familia elegida (máxima, mínima alta o mínima baja); el tamaño y color del punto indican cuánto hace del récord.
 - [Datos](https://records-temperatura.adrimaqueda.com/datos): agregado histórico de récords batidos por año y mes, filtrable por provincia y estación.
-- [Metodología](https://records-temperatura.adrimaqueda.com/metodologia): fuente de datos, definición exacta de récord, tratamiento de récords provisionales y licencia.
+- [Metodología](https://records-temperatura.adrimaqueda.com/metodologia): fuente de datos, definición exacta de récord, control de calidad, tratamiento de récords provisionales y licencia.
 - Ficha de estación: `https://records-temperatura.adrimaqueda.com/estacion/{indicativo}` (indicativo AEMET, p. ej. `3195` para Madrid, Retiro), con sus récords vigentes, los mensuales y la evolución histórica.
 
 ## Datos
 
-- [Dataset procesado en Hugging Face](https://huggingface.co/datasets/adrimaqueda/records-aemet): JSONs que consume la web (stations.json, stats.json, rankings.json y stations/{indicativo}.json).
+- [Dataset procesado en Hugging Face](https://huggingface.co/datasets/adrimaqueda/records-aemet): JSONs que consume la web (stations.json, stats.json, rankings.json, descartes.json y stations/{indicativo}.json).
 - [Código del pipeline](https://github.com/adrimaqueda/records-aemet-pipeline) y [de la web](https://github.com/adrimaqueda/records-aemet-app), abiertos en GitHub.
 - Datos brutos: [AEMET OpenData](https://opendata.aemet.es), sujetos a la nota legal de AEMET.
 
@@ -21,5 +21,6 @@ Proyecto de [Adrián Maqueda](https://adrimaqueda.com). Los datos procesados son
 
 - Hay tres familias de récord: máxima (TMAX más alta, el día más caluroso), mínima alta (TMIN más alta, la noche más cálida) y mínima baja (TMIN más baja, la noche más fría). Cada una tiene récord absoluto y mensual.
 - En los datos, los tipos son `absoluto-max`/`mensual-max`, `absoluto-min`/`mensual-min` (mínima alta) y `absoluto-frio`/`mensual-frio` (mínima baja).
+- Antes de calcular récords se descartan las lecturas imposibles y los picos de un día que no acompaña ninguna estación vecina; la lista está en descartes.json.
 - Los récords de los últimos 3-5 días pueden ser provisionales (estimados con la observación horaria) hasta que AEMET publica el dato definitivo.
 - Un récord solo cuenta como batido cuando la estación lleva al menos un año midiendo.

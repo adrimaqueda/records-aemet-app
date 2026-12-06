@@ -105,13 +105,53 @@
 		</section>
 
 		<section>
+			<h2>Control de calidad</h2>
+			<p>
+				Entre millones de lecturas, AEMET publica de vez en cuando alguna errónea: un sensor que se
+				cuelga, un cero donde faltaba el dato, un valor imposible. Basta una sola para fijar un
+				récord falso y, de paso, impedir que cuenten los récords reales que vienen después. Por eso,
+				antes de calcular récords, dejamos fuera dos tipos de lectura:
+			</p>
+			<dl class="grid">
+				<dt>Imposibles</dt>
+				<dd>
+					Valores fuera de rango físico (como 50 °C de mínima) o días con la mínima por encima de la
+					máxima.
+				</dd>
+
+				<dt>Picos aislados</dt>
+				<dd>
+					Un salto de un solo día de al menos 8 °C respecto al día anterior y al siguiente, que no
+					acompaña ninguna de las estaciones vecinas (en un radio de 75 km y con menos de 400 m de
+					desnivel). Si una sola vecina registra algo parecido, el dato se queda. Con el calor somos
+					más prudentes, porque hay episodios reales muy locales de un solo día (el viento sur en
+					Liébana o el terral en Málaga): solo lo descartamos si se aleja 12 °C o más de todas las
+					vecinas.
+				</dd>
+			</dl>
+			<p>
+				El criterio es conservador a propósito: preferimos dejar pasar algún error dudoso a borrar
+				un extremo real. No corrige errores que duran varios días ni los de estaciones sin vecinas
+				con las que comparar. Las lecturas descartadas no se borran de la serie; se publican, con su
+				motivo, en el fichero
+				<a
+					href="https://huggingface.co/datasets/adrimaqueda/records-aemet/blob/main/descartes.json"
+					target="_blank"
+					rel="noreferrer"
+				>
+					descartes.json
+				</a>
+				del dataset.
+			</p>
+		</section>
+
+		<section>
 			<h2>Estaciones activas</h2>
 			<p>
-				El mapa solo muestra estaciones con al menos <strong>
-					180 días de datos reportados en los últimos 12 meses
-				</strong>
-				. Estaciones cerradas o con cobertura intermitente quedan fuera del mapa, pero sus récords históricos
-				sí cuentan en los agregados de la página de datos.
+				El mapa solo muestra estaciones con
+				<strong>al menos 180 días de datos reportados en los últimos 12 meses</strong>
+				(las cerradas o con cobertura intermitente quedan fuera). Sus récords históricos sí cuentan en
+				los agregados de la página de datos.
 			</p>
 		</section>
 
