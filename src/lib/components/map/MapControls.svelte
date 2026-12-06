@@ -180,9 +180,7 @@ Props:
 		background: rgba(255, 255, 255, 0.75);
 		border: none;
 		border-top: 1px solid #eee;
-		font:
-			14px/1 system-ui,
-			sans-serif;
+		font: 14px/1 var(--font);
 		font-weight: 600;
 		color: #333;
 		cursor: pointer;

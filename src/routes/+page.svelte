@@ -1,5 +1,5 @@
 <script>
-	import { untrack } from "svelte";
+	import { tick, untrack } from "svelte";
 	import { page } from "$app/state";
 	import { goto } from "$app/navigation";
 	import Map from "#lib/components/map/Map.svelte";
@@ -7,6 +7,8 @@
 	import StationsLayer from "#lib/components/map/StationsLayer.svelte";
 	import StationPanel from "#lib/components/map/StationPanel.svelte";
 	import RecientesPanel from "#lib/components/map/RecientesPanel.svelte";
+	import StationSearch from "#lib/components/map/StationSearch.svelte";
+	import StationList from "#lib/components/map/StationList.svelte";
 	import Segmented from "#lib/components/ui/Segmented.svelte";
 	import {
 		fetchGeneradoEn,
@@ -43,13 +45,25 @@
 	/** Año del filtro "récord vigente de" (null = todos los años). */
 	let anio = $state(/^\d{4}$/.test(params.get("anio") ?? "") ? +params.get("anio") : null);
 	const estacionInicial = params.get("estacion");
-	/** HUD desplegada (todo) o compacta (solo título y filtro). */
-	let hudExpanded = $state(true);
+	/** HUD desplegada (todo) o compacta (solo título y filtro). En móvil
+	 *  arranca compacta, como el panel de recientes, para no tapar el mapa. */
+	let hudExpanded = $state(!isMobile.current);
 	/** @type {{indicativo: string, color: string} | null} */
 	let selected = $state(null);
 	let mapRef = $state(null);
 	/** Vuelo pedido antes de que existiera el mapa (estación abierta desde la URL). */
 	let vueloPendiente = null;
+
+	// --- Buscador de estaciones: campo en la HUD y vista de lista. Es la forma
+	// de llegar a una estación sin ratón: los puntos del mapa van en un canvas.
+	/** Vista de lista en lugar del mapa. */
+	let listaAbierta = $state(false);
+	/** @type {{ focus: () => void } | undefined} */
+	let buscadorHud = $state();
+	/** @type {HTMLButtonElement | undefined} */
+	let listaBtn = $state();
+	/** @type {{ focus: () => void } | undefined} */
+	let fichaRef = $state();
 
 	const viewPeninsula = $derived({
 		center: [-3.7, 40.5],
@@ -203,7 +217,7 @@
 	 *  ancho completo, así que lo que pesa es el margen superior/inferior. */
 	function safeMargin() {
 		return isMobile.current
-			? { top: 260, right: 20, bottom: 110, left: 20 }
+			? { top: 300, right: 20, bottom: 110, left: 20 }
 			: { top: 20, right: 90, bottom: 20, left: 370 };
 	}
 
@@ -334,6 +348,38 @@
 		abrir(indicativo);
 	}
 
+	/** Abre una estación elegida en el buscador o la lista. Si el filtro de año
+	 *  la deja fuera del mapa, se quita el filtro: si no, se abriría su ficha
+	 *  sin punto en el mapa. */
+	function irAEstacion(indicativo) {
+		if (anio != null && !visibles.some((x) => x.s.indicativo === indicativo)) anio = null;
+		listaAbierta = false;
+		focusStation(indicativo);
+		// El foco sigue a la ficha: con teclado o lector de pantalla, lo siguiente
+		// que se lee es la estación elegida.
+		tick().then(() => fichaRef?.focus());
+	}
+
+	function cerrarLista() {
+		listaAbierta = false;
+		listaBtn?.focus();
+	}
+
+	/** «/» abre el buscador desde cualquier punto del mapa (salvo escribiendo). */
+	function atajoBuscar(e) {
+		if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+		const t = /** @type {HTMLElement} */ (e.target);
+		if (t.closest?.("input, textarea, select, [contenteditable]")) return;
+		e.preventDefault();
+		buscadorHud?.focus();
+	}
+
+	const listaTitulo = $derived(
+		anio == null
+			? `Último récord ${FAMILIA_DE[familia]} por estación`
+			: `Récord ${FAMILIA_DE[familia]} vigente de ${anio}`,
+	);
+
 	function cerrarEstacion() {
 		// Si la abrimos nosotros, cerrar es volver atrás (así no queda una
 		// entrada huérfana); si venía en la URL, simplemente se cierra.
@@ -345,6 +391,8 @@
 <svelte:head>
 	<title>{PAGE_META["/"].title}</title>
 </svelte:head>
+
+<svelte:window onkeydown={atajoBuscar} />
 
 <div class="root">
 	<!-- El mapa se monta desde el principio para que MapLibre, el estilo y las
@@ -451,6 +499,33 @@
 					{/each}
 				</select>
 			</div>
+			<div class="buscar-row">
+				<StationSearch
+					bind:this={buscadorHud}
+					items={conVigente}
+					{familia}
+					onSelect={irAEstacion}
+				/>
+				<button
+					bind:this={listaBtn}
+					class="lista-btn"
+					type="button"
+					aria-pressed={listaAbierta}
+					aria-label="Ver las estaciones como lista"
+					title="Ver como lista"
+					onclick={() => (listaAbierta = !listaAbierta)}
+				>
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+						<path
+							d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+						/>
+					</svg>
+				</button>
+			</div>
 			{#if hudExpanded}
 				<div class="extra" transition:slide={{ duration: 220 }}>
 					<p class="muted">
@@ -469,18 +544,18 @@
 					</p>
 					<nav class="nav-links">
 						<a href="/datos">
-							<span class="link-arrow">↑</span>
+							<span class="link-arrow" aria-hidden="true">↑</span>
 							Resumen de datos
 						</a>
 						<span aria-hidden="true">·</span>
 						<a href="/metodologia">
-							<span class="link-arrow">↑</span>
+							<span class="link-arrow" aria-hidden="true">↑</span>
 							Metodología
 						</a>
 					</nav>
 					<p class="author">
 						Por <a href="https://adrimaqueda.com" target="_blank" rel="noreferrer">
-							<span class="link-arrow">↑</span>
+							<span class="link-arrow" aria-hidden="true">↑</span>
 							Adrián Maqueda
 						</a>
 						<span aria-hidden="true">·</span>
@@ -489,7 +564,7 @@
 							target="_blank"
 							rel="noreferrer"
 						>
-							<span class="link-arrow">↑</span>
+							<span class="link-arrow" aria-hidden="true">↑</span>
 							Código
 						</a>
 					</p>
@@ -556,7 +631,17 @@
 		/>
 	</div>
 
+	{#if listaAbierta}
+		<StationList
+			items={visibles}
+			{familia}
+			titulo={listaTitulo}
+			onSelect={irAEstacion}
+			onClose={cerrarLista}
+		/>
+	{/if}
 	<StationPanel
+		bind:this={fichaRef}
 		indicativo={selected?.indicativo ?? null}
 		color={selected?.color}
 		onClose={cerrarEstacion}
@@ -699,6 +784,37 @@
 	.extra {
 		margin-top: 0.6rem;
 	}
+	.buscar-row {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.4rem;
+		margin-top: 0.55rem;
+	}
+	.buscar-row > :global(:first-child) {
+		flex: 1;
+	}
+	.lista-btn {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		color: var(--ink);
+		cursor: pointer;
+	}
+	.lista-btn:hover {
+		border-color: var(--muted);
+	}
+	.lista-btn[aria-pressed="true"] {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--surface);
+	}
+
 	.muted {
 		margin: 0;
 		font-size: 0.78rem;

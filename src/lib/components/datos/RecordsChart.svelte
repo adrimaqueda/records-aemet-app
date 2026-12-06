@@ -289,7 +289,7 @@ Props:
      apiladas), frío hacia abajo, compartiendo escala para comparar al vuelo. -->
 <section class="chart">
 	<div class="chart-head">
-		<h3>{titulo}</h3>
+		<h2>{titulo}</h2>
 		<div class="chart-legend">
 			<span class="lg">
 				<span class="sw" style:background="var(--max)"></span>
@@ -551,7 +551,7 @@ Props:
 		gap: 0.4rem 1rem;
 		margin: 0 0 0.7rem;
 	}
-	.chart h3 {
+	.chart h2 {
 		margin: 0;
 		font-size: 0.95rem;
 		font-weight: 700;

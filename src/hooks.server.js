@@ -27,6 +27,7 @@ export async function handle({ event, resolve }) {
 
 	let meta = PAGE_META[path];
 	let ogImage = `${SITE_URL}/og-image.png`;
+	let noExiste = false;
 
 	if (match) {
 		const ind = match[1];
@@ -46,6 +47,8 @@ export async function handle({ event, resolve }) {
 				event.setHeaders({
 					"cache-control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
 				});
+			} else if (res.status === 404) {
+				noExiste = true;
 			}
 		} catch {
 			// sin red, timeout o estación desconocida: se queda el título genérico
@@ -59,7 +62,7 @@ export async function handle({ event, resolve }) {
 	// en el resto (shell sin SSR) hay que inyectarlo en el HTML.
 	const injectTitle = !(path in PAGE_META) || path === "/";
 
-	return resolve(event, {
+	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => {
 			const metas = {
 				'name="description"': meta.description,
@@ -81,4 +84,10 @@ export async function handle({ event, resolve }) {
 			return html;
 		},
 	});
+	// Una estación que no está en el dataset responde 404 (la página sigue
+	// explicándolo): así Google no indexa fichas vacías de URLs mal escritas.
+	if (noExiste) {
+		return new Response(response.body, { status: 404, headers: response.headers });
+	}
+	return response;
 }

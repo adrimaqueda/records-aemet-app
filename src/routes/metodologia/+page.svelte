@@ -180,11 +180,11 @@
 			<h2>Actualización</h2>
 			<p>
 				AEMET publica el dato diario definitivo con unos
-				<strong>3~5 días de retraso</strong>
-				, y el pipeline se ejecuta automáticamente dos veces al día. Para que el mapa no se quede congelado
-				durante ese hueco, los días más recientes se rellenan con récords
-				<strong>provisionales</strong>
-				. Pero estas cifras no pueden tomarse como cifras en firme, ya que pueden ser corregidas después.
+				<strong>3~5 días de retraso</strong>, y el pipeline se ejecuta automáticamente dos veces al
+				día. Para que el mapa no se quede congelado durante ese hueco, los días más recientes se
+				rellenan con récords
+				<strong>provisionales</strong>. Pero estas cifras no pueden tomarse como cifras en firme, ya
+				que pueden ser corregidas después.
 			</p>
 		</section>
 
@@ -204,21 +204,18 @@
 					(aspecto "hueco") y el número de días precedido de una
 					<strong>virgulilla</strong>
 					(p. ej.
-					<code>~3</code>
-					);
+					<code>~3</code>);
 				</li>
 				<li>
-					en el panel de récords recientes <strong>del mapa</strong>
-					, con la etiqueta
-					<em>provisional</em>
-					.
+					en el panel de récords recientes <strong>del mapa</strong>, con la etiqueta
+					<em>provisional</em>.
 				</li>
 			</ul>
 			<p>
-				Son <strong>tentativos</strong>
-				: cuando AEMET publica el dato definitivo de ese día, sustituye al provisional. Si el récord se
-				confirma, pierde la marca; si no, desaparece. Los provisionales que nunca se confirman (la estación
-				no llegó a reportar) se purgan a las dos semanas. Por eso la página de
+				Son <strong>tentativos</strong>: cuando AEMET publica el dato definitivo de ese día,
+				sustituye al provisional. Si el récord se confirma, pierde la marca; si no, desaparece. Los
+				provisionales que nunca se confirman (la estación no llegó a reportar) se purgan a las dos
+				semanas. Por eso la página de
 				<a href="/datos">datos</a>
 				—tanto los agregados como las clasificaciones, incluida la de récords más recientes—
 				<strong>no</strong>
@@ -230,8 +227,8 @@
 			<h2>Código y licencia</h2>
 			<p>
 				Los datos brutos son propiedad de AEMET y están sujetos a su
-				<a href="https://www.aemet.es/es/nota_legal" target="_blank" rel="noreferrer">nota legal</a>
-				. El código de
+				<a href="https://www.aemet.es/es/nota_legal" target="_blank" rel="noreferrer">nota legal</a
+				>. El código de
 				<a
 					href="https://github.com/adrimaqueda/records-aemet-pipeline"
 					target="_blank"
@@ -251,8 +248,7 @@
 					rel="noreferrer"
 				>
 					Hugging Face
-				</a>
-				.
+				</a>.
 			</p>
 		</section>
 
@@ -261,8 +257,8 @@
 			<p>
 				Proyecto ideado y desarrollado por
 				<a href="https://adrimaqueda.com" target="_blank" rel="noreferrer">Adrián Maqueda</a>
-				<span class="handle">(@adrimaqueda)</span>
-				. Si encuentras un error o tienes una sugerencia, puedes abrir un
+				<span class="handle">(@adrimaqueda)</span>. Si encuentras un error o tienes una sugerencia,
+				puedes abrir un
 				<a
 					href="https://github.com/adrimaqueda/records-aemet-app/issues"
 					target="_blank"

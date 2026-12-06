@@ -45,7 +45,7 @@
 		--surface: #ffffff;
 		--ink: #18181a;
 		--muted: #6c6c70;
-		--faint: #777;
+		--faint: #737373; /* 4,6:1 sobre blanco (AA para texto pequeño) */
 		--line: #ededea;
 		--line-strong: #e2e1dc;
 		/* Color de cada familia. Espejo en JS (para la tarjeta OG): COLOR_MAX,

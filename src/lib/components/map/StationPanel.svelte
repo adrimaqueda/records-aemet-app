@@ -17,11 +17,26 @@ absoluto vigente como contexto. El borde toma el color del marcador.
 
 	// El #await consume el promise y se ocupa de los estados loading / data / error.
 	const detailPromise = $derived(indicativo ? fetchStationDetail(indicativo) : null);
+	/** @type {HTMLElement | undefined} */
+	let caja = $state();
+	/** Lleva el foco a la ficha (al abrirla desde el buscador o la lista). */
+	export function focus() {
+		caja?.focus();
+	}
+
+	function onkeydown(e) {
+		if (e.key === "Escape" && indicativo && !e.defaultPrevented) onClose?.();
+	}
 </script>
+
+<svelte:window {onkeydown} />
 
 {#if indicativo}
 	<aside
 		class="panel"
+		bind:this={caja}
+		tabindex="-1"
+		aria-label="Ficha de la estación"
 		style:--edge={color}
 		style:--spinner-color={color}
 		style:--accent="var(--{familia})"
@@ -72,13 +87,18 @@ absoluto vigente como contexto. El borde toma el color del marcador.
 				Ver toda la información
 				<span aria-hidden="true">→</span>
 			</a>
-		{:catch err}
-			<p class="error">Error: {err.message ?? err}</p>
+		{:catch}
+			<p class="error" role="alert">
+				No se ha podido cargar esta estación. Prueba de nuevo dentro de un rato.
+			</p>
 		{/await}
 	</aside>
 {/if}
 
 <style>
+	.panel:focus {
+		outline: none;
+	}
 	/* Mobile-first: hoja inferior a ancho completo, altura acotada. */
 	.panel {
 		position: fixed;

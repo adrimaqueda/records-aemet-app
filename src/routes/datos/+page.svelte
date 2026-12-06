@@ -329,8 +329,7 @@
 
 		<p class="footer small muted">
 			¿Cómo se calculan estos números? Lee la
-			<a href="/metodologia">metodología</a>
-			.
+			<a href="/metodologia">metodología</a>.
 		</p>
 	</main>
 </div>

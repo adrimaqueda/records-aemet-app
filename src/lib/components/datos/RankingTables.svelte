@@ -215,7 +215,10 @@ silenciosamente para no romper la página.
 								<th class="num">#</th>
 								<th>Estación</th>
 								<th class="r">Valor</th>
-								<th class="r">En pie desde</th>
+								<th class="r">
+									<span class="hide-sm-inline">En pie</span>
+									desde
+								</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -388,10 +391,14 @@ silenciosamente para no romper la página.
 		font-size: 0.8rem;
 	}
 
+	/* En móvil el selector de familia y el de periodo no caben en una línea:
+	   el segundo baja en vez de salirse de la tarjeta (y de la página). */
 	.ctrls {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
+		min-width: 0;
 	}
 
 	/* Tabla */
@@ -490,6 +497,7 @@ silenciosamente para no romper la página.
 	}
 	.prev {
 		display: block;
+		white-space: normal;
 		font-size: 0.7rem;
 		font-weight: 400;
 		color: var(--faint);
@@ -510,12 +518,25 @@ silenciosamente para no romper la página.
 	.muted {
 		color: var(--faint);
 	}
+	/* En móvil, celdas más apretadas para que quepan las cuatro columnas. */
+	@media (max-width: 559px) {
+		thead th,
+		tbody td {
+			padding-inline: 0.3rem;
+		}
+	}
 	.hide-sm {
+		display: none;
+	}
+	.hide-sm-inline {
 		display: none;
 	}
 	@media (min-width: 560px) {
 		.hide-sm {
 			display: table-cell;
+		}
+		.hide-sm-inline {
+			display: inline;
 		}
 	}
 </style>

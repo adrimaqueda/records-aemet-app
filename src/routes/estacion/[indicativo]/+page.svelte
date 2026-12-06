@@ -60,9 +60,13 @@
 			<p class="credit">Cartografía © OpenFreeMap · © OpenStreetMap contributors</p>
 		</main>
 	{:catch err}
-		<div class="state error">
-			<p>No se pudo cargar la estación.</p>
-			<p class="detail">{err.message ?? err}</p>
+		<div class="state error" role="alert">
+			{#if err?.status === 404}
+				<p>Esta estación no existe o ya no forma parte de la red de AEMET.</p>
+			{:else}
+				<p>No se ha podido cargar la estación. Prueba de nuevo dentro de un rato.</p>
+			{/if}
+			<p class="detail"><a href="/">Volver al mapa</a></p>
 		</div>
 	{/await}
 </div>

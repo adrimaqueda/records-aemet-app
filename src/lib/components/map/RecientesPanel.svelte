@@ -134,7 +134,7 @@ Props:
 		backdrop-filter: blur(4px);
 		border-radius: 8px;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-		font-family: system-ui, sans-serif;
+		font-family: var(--font);
 		overflow: hidden;
 	}
 	/* Escritorio: la página lo mete en su columna lateral, con la HUD arriba;

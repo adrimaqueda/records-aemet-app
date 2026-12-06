@@ -31,8 +31,7 @@ negrita los del año en curso.
 				récord absoluto.
 			</span>
 			<span class="key">
-				<b>En negrita</b>
-				, récord de {currentYear}
+				<b>En negrita</b>, récord de {currentYear}
 			</span>
 		</p>
 	</div>

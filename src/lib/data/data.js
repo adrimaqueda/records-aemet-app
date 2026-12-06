@@ -23,7 +23,10 @@ function fetchJson(path, fetchFn = fetch) {
 	const hit = cache.get(path);
 	if (hit && Date.now() - hit.t < TTL_MS) return hit.p;
 	const p = fetchFn(`${DATA_BASE}/${path}`).then((res) => {
-		if (!res.ok) throw new Error(`${path}: ${res.status}`);
+		if (!res.ok) {
+			// `status` deja a quien lo recoja distinguir «no existe» (404) de un fallo.
+			throw Object.assign(new Error(`${path}: ${res.status}`), { status: res.status });
+		}
 		return res.json();
 	});
 	if (browser) {

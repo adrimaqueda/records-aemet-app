@@ -26,7 +26,7 @@ export const PAGE_META = {
 	"/metodologia": {
 		title: "Metodología · Récords de temperatura",
 		description:
-			"Cómo se calculan los récords de temperatura de cada estación de AEMET: fuente de datos, qué cuenta como récord, récords provisionales, actualización diaria y licencia.",
+			"Cómo se calculan los récords de temperatura de cada estación de AEMET: fuente de datos, qué cuenta como récord, control de calidad, récords provisionales, actualización diaria y licencia.",
 	},
 };
 
