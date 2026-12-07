@@ -128,7 +128,13 @@ Props:
 		</label>
 		<label>
 			<span>Buscar</span>
-			<input type="search" bind:value={q} placeholder="Nombre o provincia" autocomplete="off" />
+			<input
+				type="search"
+				bind:value={q}
+				placeholder="Nombre o provincia"
+				autocomplete="off"
+				spellcheck="false"
+			/>
 		</label>
 	</div>
 

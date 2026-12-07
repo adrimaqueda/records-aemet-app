@@ -96,11 +96,13 @@ silenciosamente para no romper la página.
 			</td>
 		{/snippet}
 
-		{#snippet leyendaFondo()}
+		<!-- En el color de la familia de la tabla; «Récords más recientes» mezcla
+		     las tres y se queda con el de máxima. -->
+		{#snippet leyendaFondo(fam = "max")}
 			<p class="card-leg">
-				<span class="fig abs max">con fondo</span>
+				<span class="fig abs {fam}">con fondo</span>
 				= récord absoluto ·
-				<span class="fig max">sin fondo</span>
+				<span class="fig {fam}">sin fondo</span>
 				= mensual
 			</p>
 		{/snippet}
@@ -128,7 +130,7 @@ silenciosamente para no romper la página.
 					? TOP_ABS_SUB[topFam]
 					: `Récord ${FAMILIA_DE[topFam]} de ${MESES[topMes]} (cualquier año).`}
 			</p>
-			{@render leyendaFondo()}
+			{@render leyendaFondo(topFam)}
 			<div class="table-wrap">
 				<table>
 					<thead>
@@ -495,9 +497,10 @@ silenciosamente para no romper la página.
 		color: var(--muted);
 		white-space: nowrap;
 	}
+	/* En una línea: si se parte, el «°C» se queda solo en la de abajo. */
 	.prev {
 		display: block;
-		white-space: normal;
+		white-space: nowrap;
 		font-size: 0.7rem;
 		font-weight: 400;
 		color: var(--faint);

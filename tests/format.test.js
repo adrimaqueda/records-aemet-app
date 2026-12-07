@@ -14,10 +14,30 @@ describe("capWords", () => {
 		expect(capWords("MADRID, RETIRO")).toBe("Madrid, Retiro");
 	});
 	it("pone mayúscula tras apóstrofo, guion, barra y paréntesis", () => {
-		expect(capWords("CASTELL D'ARO")).toBe("Castell D'Aro");
+		expect(capWords("L'ESTARTIT")).toBe("L'Estartit");
 		expect(capWords("VITORIA-GASTEIZ")).toBe("Vitoria-Gasteiz");
 		expect(capWords("ARABA/ALAVA")).toBe("Araba/Alava");
 		expect(capWords("REUS (AEROPUERTO)")).toBe("Reus (Aeropuerto)");
+	});
+	it("deja en minúscula las partículas dentro del nombre", () => {
+		expect(capWords("BARCO DE AVILA")).toBe("Barco de Avila");
+		expect(capWords("LEÓN, VIRGEN DEL CAMINO")).toBe("León, Virgen del Camino");
+		expect(capWords("LAS PALMAS DE GRAN CANARIA, PL. DE LA FERIA")).toBe(
+			"Las Palmas de Gran Canaria, Pl. de la Feria",
+		);
+		expect(capWords("SAN SEBASTIÁN DE LOS REYES")).toBe("San Sebastián de los Reyes");
+		expect(capWords("CASTELL D'ARO")).toBe("Castell d'Aro");
+		expect(capWords("ESTERRI D'ÀNEU")).toBe("Esterri d'Àneu");
+	});
+	it("respeta el artículo que abre un topónimo y el inicio tras una coma", () => {
+		expect(capWords("PANTANO EL VADO")).toBe("Pantano El Vado");
+		expect(capWords("MADRID, EL GOLOSO")).toBe("Madrid, El Goloso");
+		expect(capWords("MURO, S'ALBUFERA")).toBe("Muro, S'Albufera");
+		expect(capWords("LA MOLA, MAÓ")).toBe("La Mola, Maó");
+		expect(capWords("A CORUÑA")).toBe("A Coruña");
+		expect(capWords("SAN CRISTÓBAL DE LA LAGUNA,LLANO DE LOS LOROS")).toBe(
+			"San Cristóbal de la Laguna,Llano de los Loros",
+		);
 	});
 });
 

@@ -207,6 +207,15 @@ Props:
 		scrollLeft = scroller.scrollLeft;
 	}
 
+	/** ¿La etiqueta centrada en `x` cabe entera en la parte visible del área
+	 *  de barras? Ancho aproximado: ~6 px por carácter a 10 px de cuerpo. */
+	function cabeEtiqueta(x, label) {
+		const media = String(label).length * 3 + 2;
+		const desde = needsScroll ? scrollLeft : 0;
+		const hasta = desde + (needsScroll ? scrollVW : contentPlotW);
+		return x - media >= desde && x + media <= hasta;
+	}
+
 	function onScroll() {
 		if (scroller) scrollLeft = scroller.scrollLeft;
 	}
@@ -401,15 +410,13 @@ Props:
 						/>
 					{/if}
 					<!-- Etiquetas del eje X, en la base. La última siempre se muestra;
-					     las regulares se saltan si caen demasiado cerca de ella. -->
+					     las regulares se saltan si caen demasiado cerca de ella o si
+					     no caben enteras en la parte visible (con scroll, la del borde
+					     salía cortada: «968» por 1968). -->
 					{#each data as d, i (d.label)}
-						{#if vista === "mensual" || i === data.length - 1 || (i % labelStep === 0 && data.length - 1 - i >= labelStep)}
-							<text
-								x={geom.x(d.label) + geom.barW / 2}
-								y={MARGIN.top + geom.h + 16}
-								text-anchor="middle"
-								class="tick"
-							>
+						{@const lx = geom.x(d.label) + geom.barW / 2}
+						{#if vista === "mensual" || i === data.length - 1 || (i % labelStep === 0 && data.length - 1 - i >= labelStep && cabeEtiqueta(lx, d.label))}
+							<text x={lx} y={MARGIN.top + geom.h + 16} text-anchor="middle" class="tick">
 								{d.label}
 							</text>
 						{/if}

@@ -2,7 +2,10 @@
 @component
 StationHero.svelte — cabecera de estación. En modo normal (página de detalle)
 es un titular grande; con `compact` se reduce para el panel del mapa. Depende de
-los tokens de diseño globales (+layout.svelte).
+los tokens de diseño globales (+layout.svelte). El antetítulo y la provincia
+toman `--accent` si quien la usa lo define (el panel del mapa: el color de la
+familia elegida, para que con «Mín. baja» no salgan en rojo); si no, el rojo de
+la web, como en la página de la estación, que enseña las tres familias.
 -->
 <script>
 	import { fmtDate, fmtProvincia } from "#lib/utils/format.js";
@@ -31,6 +34,7 @@ los tokens de diseño globales (+layout.svelte).
 
 <style>
 	.hero {
+		--hero-accent: var(--accent, var(--max));
 		display: flex;
 		flex-direction: column;
 		gap: 0.55rem;
@@ -41,7 +45,7 @@ los tokens de diseño globales (+layout.svelte).
 		font-weight: 600;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: var(--max);
+		color: var(--hero-accent);
 	}
 	h1 {
 		margin: 0;
@@ -63,8 +67,8 @@ los tokens de diseño globales (+layout.svelte).
 		font-weight: 600;
 		padding: 0.18rem 0.6rem;
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--max) 11%, white);
-		color: color-mix(in srgb, var(--max) 80%, black);
+		background: color-mix(in srgb, var(--hero-accent) 11%, white);
+		color: color-mix(in srgb, var(--hero-accent) 80%, black);
 	}
 	.fact {
 		font-size: 0.86rem;

@@ -50,11 +50,33 @@ export const fmtDateShort = dateFormat({ day: "numeric", month: "short", year: "
 /** "2026-06-18" → "18 jun". */
 export const fmtDayMonth = dateFormat({ day: "numeric", month: "short" });
 
-/** "MADRID, RETIRO" → "Madrid, Retiro"; "CASTELL D'ARO" → "Castell D'Aro". */
+// Partículas que van en minúscula dentro de un nombre («Barco de Ávila»,
+// «Pl. de la Feria»). Los artículos solo detrás de «de»/«del»: al empezar un
+// topónimo van en mayúscula («Pantano El Vado», «Madrid, El Goloso»).
+const PARTICULAS = new Set(["de", "del", "y", "do", "da", "dos", "das"]);
+const ARTICULOS = new Set(["el", "la", "los", "las"]);
+
+/** "MADRID, RETIRO" → "Madrid, Retiro"; "BARCO DE AVILA" → "Barco de Avila";
+ *  "CASTELL D'ARO" → "Castell d'Aro". Las partículas van en minúscula salvo al
+ *  empezar el nombre o tras una coma. */
 export function capWords(s) {
-	return String(s)
+	const palabras = String(s)
 		.toLowerCase()
-		.replace(/(^|[\s/(.'’-])\p{L}/gu, (c) => c.toUpperCase());
+		.replace(/(^|[\s/(.,'’-])\p{L}/gu, (c) => c.toUpperCase())
+		.split(" ");
+	return palabras
+		.map((w, i) => {
+			const prev = palabras[i - 1];
+			// Primera palabra del nombre o de un tramo tras coma: se queda como está.
+			if (!prev || prev.endsWith(",")) return w;
+			const low = w.toLowerCase();
+			if (PARTICULAS.has(low)) return low;
+			if (ARTICULOS.has(low) && /^del?$/i.test(prev)) return low;
+			// Elisión catalana: «d'Aro», «d'Empúries».
+			if (/^d['’]\p{L}/iu.test(w)) return "d" + w.slice(1);
+			return w;
+		})
+		.join(" ");
 }
 
 // AEMET da las provincias en mayúsculas y sin tildes, y dos de ellas con dos

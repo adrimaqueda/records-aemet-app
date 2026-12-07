@@ -23,11 +23,11 @@ describe("stationMeta", () => {
 		const conTilde = stationMeta(st({ nombre: "CÓRDOBA AEROPUERTO", provincia: "CORDOBA" }));
 		expect(conTilde.title).toContain("en Córdoba Aeropuerto ·");
 		const sinTilde = stationMeta(st({ nombre: "LEON, VIRGEN DEL CAMINO", provincia: "LEON" }));
-		expect(sinTilde.title).toContain("en Leon, Virgen Del Camino ·");
+		expect(sinTilde.title).toContain("en Leon, Virgen del Camino ·");
 	});
 	it("añade la provincia, con su nombre presentable, cuando aporta", () => {
 		const m = stationMeta(st({ nombre: "CASTELL D'ARO", provincia: "GIRONA" }));
-		expect(m.title).toContain("en Castell D'Aro (Girona) ·");
+		expect(m.title).toContain("en Castell d'Aro (Girona) ·");
 		expect(stationMeta(st({ nombre: "LA RAMBLA", provincia: "CORDOBA" })).title).toContain(
 			"en La Rambla (Córdoba) ·",
 		);

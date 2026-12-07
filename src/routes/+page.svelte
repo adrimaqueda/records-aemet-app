@@ -365,6 +365,13 @@
 		listaBtn?.focus();
 	}
 
+	/** Abre o cierra la lista. Al abrirla se cierra la ficha flotante: si no,
+	 *  se queda encima de la lista y tapa la columna de récords. */
+	function alternarLista() {
+		if (!listaAbierta && selected) cerrarEstacion();
+		listaAbierta = !listaAbierta;
+	}
+
 	/** «/» abre el buscador desde cualquier punto del mapa (salvo escribiendo). */
 	function atajoBuscar(e) {
 		if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -513,7 +520,7 @@
 					aria-pressed={listaAbierta}
 					aria-label="Ver las estaciones como lista"
 					title="Ver como lista"
-					onclick={() => (listaAbierta = !listaAbierta)}
+					onclick={alternarLista}
 				>
 					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
 						<path
@@ -624,7 +631,7 @@
 		<RecientesPanel
 			items={panelItems}
 			titulo={panelTitulo}
-			onSelect={(s) => focusStation(s.indicativo)}
+			onSelect={(s) => irAEstacion(s.indicativo)}
 			{selected}
 			badgeLabel={panelBadgeLabel}
 			vacio={panelVacio}
