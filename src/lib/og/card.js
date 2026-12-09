@@ -9,7 +9,7 @@
 
 import { fmtProvincia, fmtTemp } from "#lib/utils/format.js";
 import { proyectar } from "#lib/geo/siluetas.js";
-import { COLOR_MAX, COLOR_MIN } from "#lib/utils/colors.js";
+import { COLOR_FRIO, COLOR_MAX, COLOR_MIN } from "#lib/utils/colors.js";
 
 /** "#rrggbb" + opacidad → "rgba(r,g,b,a)" (satori no entiende color-mix). */
 const alpha = (hex, a) =>
@@ -30,20 +30,58 @@ const h = (type, props = {}, ...children) => ({
 	type,
 	props: { ...props, children: children.length <= 1 ? children[0] : children },
 });
-// Tres cifras (día más caluroso, noche más cálida y noche más fría) caben en
-// los 600 px de la columna de texto con el año debajo de cada una.
-function stat(label, valor, fecha, style = {}) {
+// Iconos de cada familia, los mismos que FamiliaIcon.svelte (sol, luna y copo).
+// Satori no pinta <svg> anidado en cualquier sitio: van como imagen en data URI.
+const ICONOS = {
+	max: [
+		COLOR_MAX,
+		'<circle cx="12" cy="12" r="4" fill="C"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+	],
+	min: [COLOR_MIN, '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="C"/>'],
+	frio: [
+		COLOR_FRIO,
+		'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>',
+	],
+};
+const iconoSrc = (fam) => {
+	const [color, dibujo] = ICONOS[fam];
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${dibujo.replaceAll('"C"', `"${color}"`)}</svg>`;
+	return `data:image/svg+xml;base64,${btoa(svg)}`;
+};
+
+/** Pastilla de familia, como las del selector de la web: icono y nombre corto. */
+function pastilla(fam, label) {
+	return h(
+		"div",
+		{
+			style: {
+				display: "flex",
+				alignItems: "center",
+				alignSelf: "flex-start",
+				padding: "6px 14px 6px 11px",
+				borderRadius: 999,
+				background: "#ffffff",
+				border: "1px solid #e2e1dc",
+				fontSize: 17,
+				fontWeight: 700,
+				color: "#18181A",
+			},
+		},
+		h("img", { src: iconoSrc(fam), width: 17, height: 17, style: { marginRight: 7 } }),
+		label,
+	);
+}
+
+// Tres cifras (máxima, mínima alta y mínima baja) caben en los 600 px de la
+// columna de texto, cada una con su pastilla encima y el año debajo.
+function stat(fam, label, valor, fecha, style = {}) {
 	return h(
 		"div",
 		{ style: { display: "flex", flexDirection: "column", ...style } },
+		pastilla(fam, label),
 		h(
 			"div",
-			{ style: { fontSize: 15, letterSpacing: 1, color: "#9a9a9e", textTransform: "uppercase" } },
-			label,
-		),
-		h(
-			"div",
-			{ style: { fontSize: 38, fontWeight: 700, color: "#18181A", marginTop: 4 } },
+			{ style: { fontSize: 38, fontWeight: 700, color: "#18181A", marginTop: 10 } },
 			fmtTemp(valor),
 		),
 		fecha
@@ -150,10 +188,10 @@ export function ogElement(st, basemapSrc, hl) {
 			h(
 				"div",
 				{ style: { display: "flex", flexDirection: "row", marginTop: 34 } },
-				stat("Día más caluroso", max?.valor, max?.fecha, { marginRight: 30 }),
-				stat("Noche más cálida", min?.valor, min?.fecha, { marginRight: 30 }),
+				stat("max", "Máxima", max?.valor, max?.fecha, { marginRight: 30 }),
+				stat("min", "Mín. alta", min?.valor, min?.fecha, { marginRight: 30 }),
 				// Una ficha publicada antes de la familia de frío no la trae.
-				frio ? stat("Noche más fría", frio.valor, frio.fecha) : "",
+				frio ? stat("frio", "Mín. baja", frio.valor, frio.fecha) : "",
 			),
 		),
 		h(
